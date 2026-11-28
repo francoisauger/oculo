@@ -1,0 +1,16 @@
+{
+  "name": "oculo-keys-web",
+  "private": true,
+  "description": "Builds common/src/main/assets/oculo/keys/seal.js: the phone page's public-key sealing (P-256 ECDH, HKDF-SHA256, AES-256-GCM) from paulmillr's audited noble libraries.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "vector": "node make-vector.mjs"
+  },
+  "devDependencies": {
+    "@noble/ciphers": "2.4.0",
+    "@noble/curves": "2.4.0",
+    "@noble/hashes": "2.4.0",
+    "esbuild": "0.28.2"
+  }
+}

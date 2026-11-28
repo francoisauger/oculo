@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<title>Oculo</title>
+<style>
+:root {
+  --bg: #0c1112;
+  --bg-2: #141b1d;
+  --text: #f1f1f1;
+  --muted: #aaaaaa;
+  --teal: #22d3c8;
+  --teal-deep: #0b7f7d;
+  --abricot: #ffa25c;
+  --abricot-light: #ffc896;
+  --bad: #ffa25c;
+  --good: #22d3c8;
+  --line: rgba(255, 255, 255, .14);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+body {
+  min-height: 100vh;
+  font: 17px/1.45 Roboto, -apple-system, "Segoe UI", system-ui, sans-serif;
+  background:
+    radial-gradient(110% 55% at 85% -10%, rgba(50, 230, 220, .20), rgba(50, 230, 220, 0) 70%),
+    var(--bg);
+  -webkit-text-size-adjust: 100%;
+}
+main { max-width: 460px; margin: 0 auto; padding: 28px 16px 40px; }
+header { display: flex; align-items: center; gap: 14px; }
+header svg { width: 52px; height: 52px; flex: none; }
+.brand { font-size: 14px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+h1 { font: 500 28px/1.15 "Roboto Condensed", Roboto, system-ui, sans-serif; margin: 4px 0 0; }
+p.lead { margin: 22px 0 0; }
+label { display: block; margin: 22px 0 8px; font-weight: 500; }
+.field { position: relative; }
+input {
+  width: 100%;
+  min-height: 56px;
+  padding: 14px 92px 14px 16px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: var(--bg-2);
+  color: var(--text);
+  font: 18px/1.2 ui-monospace, "SF Mono", Menlo, monospace;
+  outline: none;
+}
+input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(34, 211, 200, .25); }
+input.code { padding-right: 16px; letter-spacing: .14em; text-transform: uppercase; color: var(--abricot); }
+.show {
+  position: absolute; right: 8px; top: 8px; bottom: 8px;
+  padding: 0 14px; border: 0; border-radius: 10px;
+  background: rgba(255, 255, 255, .10); color: var(--text); font: 15px Roboto, system-ui, sans-serif;
+}
+button.go {
+  display: block; width: 100%; min-height: 56px; margin-top: 24px;
+  border: 0; border-radius: 999px;
+  background: #f1f1f1; color: #0f0f0f;
+  font: 500 18px/1 Roboto, system-ui, sans-serif;
+}
+button.go:active { background: #ffffff; transform: scale(.99); }
+button.go:disabled { opacity: .55; }
+.where { margin-top: 18px; color: var(--muted); font-size: 15px; }
+.where a { color: var(--abricot-light); }
+.status { margin-top: 20px; min-height: 24px; font-size: 16px; }
+.status.wait { color: var(--teal); }
+.status.bad { color: var(--bad); }
+.spin {
+  display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: -2px;
+  border: 2px solid rgba(34, 211, 200, .35); border-top-color: var(--teal); border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.done { margin-top: 30px; padding: 26px 20px; border-radius: 20px; border: 1.5px solid rgba(34, 211, 200, .45); background: rgba(34, 211, 200, .06); }
+.done h2 { font: 500 26px/1.15 "Roboto Condensed", Roboto, system-ui, sans-serif; color: var(--good); margin: 0; }
+.done p { margin: 10px 0 0; }
+.safe { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <svg viewBox="0 0 52 52" aria-hidden="true">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2fe3f0"/><stop offset=".55" stop-color="#22d3c8"/><stop offset="1" stop-color="#78f5be"/></linearGradient>
+      </defs>
+      <rect x="1" y="1" width="50" height="50" rx="14" fill="#0f4a52"/>
+      <rect x="9" y="13" width="34" height="24" rx="6" fill="#f1f1f1"/>
+      <rect x="13" y="17" width="26" height="16" rx="3" fill="url(#g)"/>
+      <rect x="20" y="40" width="12" height="3" rx="1.5" fill="#f1f1f1"/>
+    </svg>
+    <div>
+      <div class="brand">Oculo</div>
+      <h1 data-t="title"></h1>
+    </div>
+  </header>
+
+  <section id="form">
+    <p class="lead" data-t="lead"></p>
+    <div id="codeBox" hidden>
+      <label for="code" data-t="codeLabel"></label>
+      <input id="code" class="code" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="XXXX-XXXX">
+    </div>
+    <label for="key" data-t="keyLabel"></label>
+    <div class="field">
+      <input id="key" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-ph="keyPh">
+      <button type="button" class="show" id="show" data-t="show"></button>
+    </div>
+    <button type="button" class="go" id="go" data-t="send"></button>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+    <p class="where"><span data-t="where"></span> <a id="keyUrl" href="#" target="_blank" rel="noopener noreferrer"></a></p>
+  </section>
+
+  <section id="done" class="done" hidden>
+    <h2 data-t="doneTitle"></h2>
+    <p id="doneText"></p>
+    <p data-t="doneClose"></p>
+  </section>
+
+  <p class="safe" data-t="safe"></p>
+</main>
+<script>/*SEAL*/</script>
+<script>
+(function () {
+  'use strict';
+  var C = /*CONFIG*/null;
+  var STR = {
+    fr: {
+      title: 'Ta clé {provider}',
+      lead: 'Colle ta clé {provider} ici. Elle part chiffrée vers la télé, qui la vérifie auprès du service puis la garde chiffrée. C’est ta clé : les appels sont facturés à ton compte (l’offre gratuite suffit d’habitude).',
+      codeLabel: 'Le code affiché sur la télé',
+      keyLabel: 'Ta clé',
+      keyPh: 'Colle ta clé ici',
+      show: 'Afficher', hide: 'Masquer',
+      send: 'Envoyer à la télé',
+      where: 'Pas de clé ? Crée-la avec ton compte :',
+      safe: 'Cette page vient de ta télé, sur ton réseau Wi-Fi. Elle ne marche que quelques minutes, avec le code de la télé.',
+      sending: 'Envoi chiffré à la télé…',
+      checking: 'La télé vérifie ta clé…',
+      emptyKey: 'Colle d’abord ta clé dans le champ.',
+      emptyCode: 'Entre le code de 8 caractères affiché sur la télé.',
+      badCode: 'Ce code ne correspond pas à celui de la télé. Vérifie-le ({left} essais restants).',
+      locked: 'Trop d’essais avec un mauvais code : par sécurité, la télé a fermé cette page. Recommence depuis les réglages d’Oculo.',
+      expired: 'Le code a expiré. Sur la télé, choisis « Nouveau code » et scanne le nouveau code QR.',
+      gone: 'La télé ne répond plus. L’écran de la clé a peut-être été fermé, ou ton téléphone n’est plus sur le même Wi-Fi.',
+      refused: 'Le service refuse cette clé. Vérifie que tu l’as copiée au complet, ou crée-en une nouvelle, puis colle-la ici.',
+      network: 'La télé n’arrive pas à joindre le service en ce moment. Vérifie son internet et réessaie dans un instant.',
+      format: 'Ça ne ressemble pas à une clé. Copie-la de nouveau, au complet, et colle-la ici.',
+      store: 'La télé n’a pas pu ranger la clé. Réessaie ; si ça recommence, redémarre Oculo.',
+      old: 'Ce navigateur est trop ancien pour chiffrer la clé. Essaie avec le navigateur à jour de ton téléphone.',
+      doneTitle: 'Clé enregistrée',
+      doneText: 'La télé a gardé ta clé {hint}, chiffrée. Le service l’accepte.',
+      doneClose: 'Tu peux fermer cette page.'
+    },
+    en: {
+      title: 'Your {provider} key',
+      lead: 'Paste your {provider} key here. It travels encrypted to the TV, which checks it with the service and keeps it encrypted. It is your own key: calls are billed to your account (the free tier is usually enough).',
+      codeLabel: 'The code shown on the TV',
+      keyLabel: 'Your key',
+      keyPh: 'Paste your key here',
+      show: 'Show', hide: 'Hide',
+      send: 'Send to the TV',
+      where: 'No key yet? Create one with your account:',
+      safe: 'This page comes from your TV, over your Wi-Fi. It only works for a few minutes, with the TV’s code.',
+      sending: 'Sending to the TV, encrypted…',
+      checking: 'The TV is checking your key…',
+      emptyKey: 'Paste your key in the field first.',
+      emptyCode: 'Enter the 8-character code shown on the TV.',
+      badCode: 'This code does not match the TV’s. Check it ({left} tries left).',
+      locked: 'Too many tries with a wrong code: for safety the TV closed this page. Start again from Oculo’s settings.',
+      expired: 'The code has expired. On the TV, choose “New code” and scan the new QR code.',
+      gone: 'The TV no longer answers. The key screen may have been closed, or your phone is no longer on the same Wi-Fi.',
+      refused: 'The service refuses this key. Check that you copied all of it, or create a new one, then paste it here.',
+      network: 'The TV cannot reach the service right now. Check its internet and try again in a moment.',
+      format: 'This does not look like a key. Copy it again, all of it, and paste it here.',
+      store: 'The TV could not store the key. Try again; if it happens again, restart Oculo.',
+      old: 'This browser is too old to encrypt the key. Try your phone’s up-to-date browser.',
+      doneTitle: 'Key saved',
+      doneText: 'The TV kept your key {hint}, encrypted. The service accepts it.',
+      doneClose: 'You can close this page.'
+    }
+  };
+  var en = C && C.lang === 'en';
+  var T = STR[en ? 'en' : 'fr'];
+  var provider = (C && C.provider) || 'AI';
+  function t(k) { return T[k].replace(/\{provider\}/g, provider); }
+  document.documentElement.lang = en ? 'en' : 'fr';
+  document.title = 'Oculo · ' + t('title');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (el) { el.textContent = t(el.getAttribute('data-t')); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-ph]'), function (el) { el.placeholder = t(el.getAttribute('data-ph')); });
+
+  var $ = function (id) { return document.getElementById(id); };
+  var keyEl = $('key'), codeEl = $('code'), go = $('go'), statusEl = $('status');
+  if (C && C.keyUrl) { $('keyUrl').href = C.keyUrl; $('keyUrl').textContent = C.keyUrlLabel || C.keyUrl; }
+
+  // The code comes in the address's #fragment (never sent over the network); take it out of the address bar and
+  // history at once, keep it in memory.
+  var code = (location.hash || '').replace(/^#/, '').replace(/[^0-9A-Za-z]/g, '').toUpperCase();
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  if (code.length !== 8) { code = ''; $('codeBox').hidden = false; }
+
+  function status(text, kind, spin) {
+    statusEl.className = 'status' + (kind ? ' ' + kind : '');
+    statusEl.textContent = '';
+    if (spin) { var s = document.createElement('span'); s.className = 'spin'; statusEl.appendChild(s); }
+    statusEl.appendChild(document.createTextNode(text));
+  }
+
+  if (!window.OculoSeal || !window.crypto || !crypto.getRandomValues || !window.fetch) {
+    go.disabled = true;
+    status(t('old'), 'bad');
+    return;
+  }
+
+  $('show').addEventListener('click', function () {
+    var hidden = keyEl.type === 'password';
+    keyEl.type = hidden ? 'text' : 'password';
+    this.textContent = hidden ? t('hide') : t('show');
+  });
+
+  function clean(s) { return (s || '').replace(/[\s​-‍﻿ ]/g, '').replace(/^(["'])(.*)\1$/, '$2'); }
+
+  var busy = false;
+  function send() {
+    if (busy) return;
+    var key = clean(keyEl.value);
+    var c = code || (codeEl.value || '').replace(/[^0-9A-Za-z]/g, '').toUpperCase();
+    if (!code && c.length !== 8) { status(t('emptyCode'), 'bad'); codeEl.focus(); return; }
+    if (!key) { status(t('emptyKey'), 'bad'); keyEl.focus(); return; }
+    var box;
+    try {
+      box = OculoSeal.seal(C.pub, C.session, JSON.stringify({ v: 1, code: c, name: C.name, key: key }));
+    } catch (e) { status(t('old'), 'bad'); return; }
+    busy = true; go.disabled = true;
+    status(t('sending'), 'wait', true);
+    var slow = setTimeout(function () { status(t('checking'), 'wait', true); }, 700);
+    fetch('/k', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(box), cache: 'no-store', credentials: 'omit' })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        clearTimeout(slow);
+        busy = false; go.disabled = false;
+        if (r.ok) {
+          keyEl.value = '';
+          $('form').hidden = true;
+          $('done').hidden = false;
+          $('doneText').textContent = t('doneText').replace('{hint}', r.hint || '');
+          return;
+        }
+        switch (r.error) {
+          case 'code':
+            code = ''; $('codeBox').hidden = false; codeEl.value = '';
+            status(t('badCode').replace('{left}', r.left), 'bad'); codeEl.focus();
+            break;
+          case 'locked': keyEl.value = ''; go.disabled = true; status(t('locked'), 'bad'); break;
+          case 'expired': keyEl.value = ''; go.disabled = true; status(t('expired'), 'bad'); break;
+          case 'refused': status(t('refused'), 'bad'); keyEl.select(); break;
+          case 'network': status(t('network'), 'bad'); break;
+          case 'format': status(t('format'), 'bad'); keyEl.select(); break;
+          default: status(t('store'), 'bad');
+        }
+      })
+      .catch(function () {
+        clearTimeout(slow);
+        busy = false; go.disabled = false;
+        status(t('gone'), 'bad');
+      });
+  }
+  go.addEventListener('click', send);
+  keyEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') send(); });
+  codeEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') keyEl.focus(); });
+})();
+</script>
+</body>
+</html>

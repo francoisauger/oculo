@@ -57,6 +57,7 @@ dependencies {
     implementation 'androidx.appcompat:appcompat:' + appCompatXVersion
     testImplementation 'junit:junit:' + junitVersion
     testImplementation 'org.robolectric:robolectric:' + robolectricVersion
+    testImplementation 'org.json:json:20180813' // Oculo: a real org.json for the AI tests (OculoAi*Test)
 
     implementation project(':sharedutils')
     implementation project(':fragment-1.1.0')

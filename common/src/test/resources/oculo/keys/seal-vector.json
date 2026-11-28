@@ -1,0 +1,11 @@
+{
+  "tvSecretHex": "1f2e3d4c5b6a79881f2e3d4c5b6a79881f2e3d4c5b6a79881f2e3d4c5b6a7988",
+  "tvPub": "BL18c7iLLptM7aYgIrLai-Exk6W1btwm5994QuJM0LXrBgWtp72oOsaiuA1-MUBA-kf_Frg7rIXO2wFEUbt85xo",
+  "session": "test-session-0001",
+  "plaintext": "{\"v\":1,\"code\":\"K7QM4XHP\",\"name\":\"gemini\",\"key\":\"FAKE-test-key-0123456789abcdef\"}",
+  "sealed": {
+    "e": "BMEk8b9ECa4OIVg2z_MbX7IiXp2LpDsuQJkFIQyUn446uc4auEyG6fzk13rCCD7dnV85d6uI6UP9LkdP73RxFGM",
+    "n": "oaKjpKWmp6ipqqus",
+    "c": "1uVjJLZY2OAHCF9mpGHw5Oy1q0WjcsT4slblfzAo--JnzJ7OAaXf-7mTocvrizJYviFbkWK70_NH94RnitPKPVGzJy4RQIr_XGtnf2wBUpoqOuEOKs4Ca7WeRDmeVKKo"
+  }
+}
