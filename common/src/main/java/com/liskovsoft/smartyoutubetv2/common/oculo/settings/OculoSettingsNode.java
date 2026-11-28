@@ -61,6 +61,24 @@ public final class OculoSettingsNode {
         this.advanced = advanced;
     }
 
+    /** Oculo's own rows from outside this package (0.15.0, OculoAiSettings): a button with a value at the right. */
+    public static OculoSettingsNode action(String key, CharSequence title, @Nullable CharSequence summary, OptionItem item,
+                                           @Nullable ValueText value) {
+        OculoSettingsNode node = new OculoSettingsNode(ACTION, key, title, summary, item, null, null, false);
+        node.valueText = value;
+        return node;
+    }
+
+    /** A value list (radio). */
+    public static OculoSettingsNode choice(String key, CharSequence title, @Nullable CharSequence summary, OptionCategory category) {
+        return new OculoSettingsNode(CHOICE, key, title, summary, null, category, null, false);
+    }
+
+    /** A switch. */
+    public static OculoSettingsNode toggle(String key, CharSequence title, @Nullable CharSequence summary, OptionItem item) {
+        return new OculoSettingsNode(SWITCH, key, title, summary, item, null, null, false);
+    }
+
     public boolean isOn() {
         return item != null && item.isSelected();
     }

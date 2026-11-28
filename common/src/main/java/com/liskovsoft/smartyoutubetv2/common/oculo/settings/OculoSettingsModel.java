@@ -778,6 +778,7 @@ public final class OculoSettingsModel {
 
         // System: « Advanced mode » and « About Oculo » at the end of the simple rows
         Tile sys = mTiles.get(OculoSettingsMap.T_SYS);
+        com.liskovsoft.smartyoutubetv2.common.oculo.ai.OculoAiSettings.addRows(c, sys.simple); // 0.15.0: AI key, voice, smart search
         OculoData data = OculoData.instance(c);
         sys.simple.add(new OculoSettingsNode(OculoSettingsNode.SWITCH, name(R.string.oculo_set_advanced_mode),
                 str(R.string.oculo_set_advanced_mode), str(R.string.oculo_set_advanced_mode_desc),

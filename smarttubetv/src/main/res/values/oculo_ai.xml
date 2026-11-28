@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Oculo (0.15.0): AI key screen, voice capture card and smart search line (OculoAiKeyActivity, OculoVoiceSearch,
+     OculoSmartSearch). -->
+<resources>
+    <color name="oculo_ai_teal">#22D3C8</color>
+    <color name="oculo_ai_muted">#AAAAAA</color>
+    <color name="oculo_ai_card">#F20C1112</color>
+    <dimen name="oculo_ai_column_width">820dp</dimen>
+    <dimen name="oculo_ai_qr_size">240dp</dimen>
+    <!-- Smart search line under the search bar: 92dp from the top (the bar is centered 50.75dp down, 36dp high) -->
+    <dimen name="oculo_ai_smart_top">80dp</dimen>
+    <!-- At most this wide, so it ends before the clock and the logo also when it takes the bar's place -->
+    <dimen name="oculo_ai_smart_width">600dp</dimen>
+    <!-- Results move down by this much while the smart search line is shown -->
+    <dimen name="oculo_ai_smart_push">52dp</dimen>
+</resources>

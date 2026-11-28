@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Oculo (0.15.0): the AI key screen (OculoAiKeyActivity), in the sign-in screen's look (oculo_signin.xml): the QR code
+     on a white card at left, numbered steps at right with the address in light Abricot and the code in Abricot; the
+     state message, then the actions as pills (the first one white when focused, the others text buttons). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/oculo_ai_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/oculo_screen_background">
+
+    <LinearLayout
+        android:layout_width="@dimen/oculo_ai_column_width"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <TextView
+                android:id="@+id/oculo_ai_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-condensed"
+                android:text="@string/oculo_ai_key_title"
+                android:textColor="@color/oculo_white_focus"
+                android:textSize="30sp" />
+            <TextView
+                android:id="@+id/oculo_ai_provider"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:background="@drawable/oculo_ai_chip"
+                android:fontFamily="sans-serif-medium"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp"
+                android:textColor="@color/oculo_ai_teal"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/oculo_ai_why"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:fontFamily="sans-serif"
+            android:lineSpacingMultiplier="1.28"
+            android:textColor="@color/oculo_ai_muted"
+            android:textSize="16sp" />
+
+        <LinearLayout
+            android:id="@+id/oculo_ai_pair"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <FrameLayout
+                android:layout_width="@dimen/oculo_ai_qr_size"
+                android:layout_height="@dimen/oculo_ai_qr_size"
+                android:background="@drawable/oculo_signin_qr_background"
+                android:padding="@dimen/oculo_signin_qr_padding">
+                <ImageView
+                    android:id="@+id/oculo_ai_qr"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitCenter" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="48dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif"
+                    android:text="@string/oculo_ai_key_step1"
+                    android:textColor="@color/oculo_white_focus"
+                    android:textSize="18sp" />
+                <TextView
+                    android:id="@+id/oculo_ai_address"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:ellipsize="middle"
+                    android:fontFamily="sans-serif-medium"
+                    android:singleLine="true"
+                    android:textColor="@color/oculo_signin_url_color"
+                    android:textSize="24sp" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:fontFamily="sans-serif"
+                    android:text="@string/oculo_ai_key_step2"
+                    android:textColor="@color/oculo_white_focus"
+                    android:textSize="18sp" />
+                <TextView
+                    android:id="@+id/oculo_ai_code"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:letterSpacing="0.1"
+                    android:singleLine="true"
+                    android:textColor="@color/oculo_signin_code_color"
+                    android:textSize="48sp" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:fontFamily="sans-serif"
+                    android:text="@string/oculo_ai_key_step3"
+                    android:textColor="@color/oculo_white_focus"
+                    android:textSize="18sp" />
+                <LinearLayout
+                    android:id="@+id/oculo_ai_wait"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+                    <ProgressBar
+                        android:id="@+id/oculo_ai_wait_spinner"
+                        style="?android:attr/progressBarStyleSmall"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_marginEnd="10dp"
+                        android:indeterminateTint="@color/oculo_ai_teal" />
+                    <TextView
+                        android:id="@+id/oculo_ai_wait_text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif"
+                        android:textColor="@color/oculo_ai_teal"
+                        android:textSize="16sp" />
+                </LinearLayout>
+                <TextView
+                    android:id="@+id/oculo_ai_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:fontFamily="sans-serif"
+                    android:textColor="@color/oculo_signin_code_color"
+                    android:textSize="16sp"
+                    android:visibility="gone" />
+                <TextView
+                    android:id="@+id/oculo_ai_wifi"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:fontFamily="sans-serif"
+                    android:lineSpacingMultiplier="1.2"
+                    android:textColor="@color/oculo_ai_muted"
+                    android:textSize="14sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/oculo_ai_busy"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+            <ProgressBar
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_marginEnd="14dp"
+                android:indeterminateTint="@color/oculo_ai_teal" />
+            <TextView
+                android:id="@+id/oculo_ai_busy_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-condensed"
+                android:textColor="@color/oculo_white_focus"
+                android:textSize="22sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/oculo_ai_msg"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:fontFamily="sans-serif-condensed"
+            android:lineSpacingMultiplier="1.15"
+            android:textColor="@color/oculo_white_focus"
+            android:textSize="24sp" />
+
+        <TextView
+            android:id="@+id/oculo_ai_where"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:fontFamily="sans-serif"
+            android:textColor="@color/oculo_signin_url_color"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/oculo_ai_actions"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:orientation="horizontal" />
+    </LinearLayout>
+</FrameLayout>

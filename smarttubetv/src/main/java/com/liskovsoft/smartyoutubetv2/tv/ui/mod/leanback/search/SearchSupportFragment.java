@@ -237,6 +237,8 @@ public class SearchSupportFragment extends Fragment {
     boolean mAutoStartRecognition = false; // MOD: don't start search immediately
     
     private boolean mPendingStartRecognition;
+    private com.liskovsoft.smartyoutubetv2.tv.oculo.ai.OculoVoiceSearch mOculoVoice; // Oculo (0.15.0)
+    protected com.liskovsoft.smartyoutubetv2.tv.oculo.ai.OculoSmartSearch mOculoSmart; // Oculo (0.15.0), used by SearchTagsFragment
     private SearchBar.SearchBarPermissionListener mPermissionListener =
             new SearchBar.SearchBarPermissionListener() {
         @Override
@@ -419,6 +421,15 @@ public class SearchSupportFragment extends Fragment {
 
         // Oculo: the bar laid out like Home's top bar (mic, pill, gear, clock and logo)
         com.liskovsoft.smartyoutubetv2.tv.oculo.OculoSearchBar.applySearchScreen(searchFrame, mSearchBar);
+        // Oculo (0.15.0): the mic heard by an AI provider when the user added a key (Android's recognizer otherwise)
+        mOculoVoice = com.liskovsoft.smartyoutubetv2.tv.oculo.ai.OculoVoiceSearch.attach(this, searchFrame, mSearchBar,
+                mSpeechOrbView, this::startRecognition, text -> setSearchQuery(text, true));
+        // Oculo (0.15.0): smart search, before readArguments() below (an external query is searched right away)
+        mOculoSmart = com.liskovsoft.smartyoutubetv2.tv.oculo.ai.OculoSmartSearch.attach(searchFrame, mSearchBar, query -> {
+            if (this instanceof com.liskovsoft.smartyoutubetv2.tv.oculo.ai.OculoSmartSearch.Host) {
+                ((com.liskovsoft.smartyoutubetv2.tv.oculo.ai.OculoSmartSearch.Host) this).search(query);
+            }
+        });
 
         readArguments(getArguments());
         if (null != mBadgeDrawable) {
@@ -507,6 +518,9 @@ public class SearchSupportFragment extends Fragment {
 
     @Override
     public void onPause() {
+        if (mOculoVoice != null) {
+            mOculoVoice.cancel(); // Oculo
+        }
         releaseRecognizer();
         super.onPause();
     }
@@ -562,6 +576,9 @@ public class SearchSupportFragment extends Fragment {
     }
 
     private void startRecognitionInt() {
+        if (mOculoVoice != null && mOculoVoice.start()) {
+            return; // Oculo (0.15.0): heard by the AI provider
+        }
         try {
             mSearchBar.startRecognition();
         } catch (SecurityException e) {

@@ -109,4 +109,6 @@
     <bool name="oculo_watch_later_first">true</bool>
     <!-- 0.14.0: chapters as gaps in the seek bar, current chapter's name by the time (OculoChapters) -->
     <bool name="oculo_seek_bar_chapters">true</bool>
+    <!-- 0.15.0: optional AI key, voice and smart search (OculoAi) -->
+    <bool name="oculo_ai">true</bool>
 </resources>

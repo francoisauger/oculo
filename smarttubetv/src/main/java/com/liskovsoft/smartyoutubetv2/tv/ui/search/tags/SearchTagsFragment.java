@@ -33,7 +33,8 @@ import java.lang.ref.WeakReference;
 import java.util.HashMap;
 import java.util.Map;
 
-public class SearchTagsFragment extends SearchTagsFragmentBase {
+public class SearchTagsFragment extends SearchTagsFragmentBase
+        implements com.liskovsoft.smartyoutubetv2.tv.oculo.ai.OculoSmartSearch.Host { // Oculo (0.15.0)
     private static final String TAG = SearchTagsFragment.class.getSimpleName();
     private SearchPresenter mSearchPresenter;
     private Map<Integer, VideoGroupObjectAdapter> mSearchGroupAdapters;
@@ -96,6 +97,9 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
     @Override
     public void onDestroy() {
         super.onDestroy();
+        if (mOculoSmart != null) {
+            mOculoSmart.release(); // Oculo
+        }
         mSearchPresenter.onViewDestroyed();
     }
 
@@ -303,7 +307,8 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
             // Show suggested videos on empty search
             loadSearchResult("");
 
-            if (enableRecognition && isRecognitionAvailable()) {
+            if (enableRecognition && (isRecognitionAvailable()
+                    || com.liskovsoft.smartyoutubetv2.tv.oculo.ai.OculoVoiceSearch.isAvailable(getContext()))) { // Oculo: AI voice
                 startRecognition();
             } else {
                 focusOnSearchField();
@@ -342,6 +347,10 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
             return;
         }
 
+        if (mOculoSmart != null) {
+            mOculoSmart.prefer(group); // Oculo: the video the smart search expects goes first
+        }
+
         HeaderItem rowHeader = new HeaderItem(group.getTitle());
         int mediaGroupId = group.getId(); // Create unique int from category.
 
@@ -365,6 +374,9 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
         // They are inaccurate and usually have problems with layout.
         if (!TextUtils.isEmpty(searchQuery) && !searchQuery.equals(mSearchQuery)) {
             mSearchQuery = searchQuery;
+            if (mOculoSmart != null && mOculoSmart.onSearch(searchQuery)) {
+                return; // Oculo (0.15.0): a request in plain words goes through the smart search first
+            }
             mSearchPresenter.onSearch(searchQuery);
         }
     }
@@ -427,6 +439,12 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
 
     public void onFinish() {
         mSearchPresenter.onFinish();
+    }
+
+    /** Oculo (0.15.0): the YouTube search a smart search decided on (or the exact words). */
+    @Override
+    public void search(String query) {
+        mSearchPresenter.onSearch(query);
     }
 
     @Override
