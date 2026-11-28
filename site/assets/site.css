@@ -44,6 +44,9 @@ a:focus-visible { outline: 3px solid var(--teal-400); outline-offset: 3px; borde
 .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; margin-top: 30px; }
 .btn { display: inline-block; padding: .78em 1.3em; border-radius: 999px; background: var(--teal-400); color: var(--teal-950); font-weight: 800; text-decoration: none; }
 .btn:hover { background: var(--teal-300); color: var(--teal-950); }
+.btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 999px; }
+.btn.ghost { background: transparent; color: var(--text); box-shadow: inset 0 0 0 2px #2d3b3c; }
+.btn.ghost:hover { color: #fff; box-shadow: inset 0 0 0 2px var(--teal-400); }
 .cta span { color: var(--muted); font-size: 1rem; }
 
 /* The TV set: a thin bezel, and its light on the wall behind. */
@@ -84,7 +87,7 @@ a:focus-visible { outline: 3px solid var(--teal-400); outline-offset: 3px; borde
 
 @media (hover: none) { .keys kbd, .keys .mouse { display: none; } .keys .touch { display: inline; } }
 @media (max-width: 860px) {
-  .head nav a:not(.lang) { display: none; }
+  .head nav a:not(.lang):not(.keep) { display: none; }
   .head nav .lang { border-left: 0; padding-left: 0; }
   .tour { display: block; }
   .stick { top: 0; z-index: 3; margin: 0 calc(-1 * var(--gutter)); padding: 10px var(--gutter) 14px; background: linear-gradient(var(--room) 88%, transparent); }
@@ -96,6 +99,71 @@ a:focus-visible { outline: 3px solid var(--teal-400); outline-offset: 3px; borde
   .talks th, .talks td { border: 0; padding: 0; }
   .talks td:nth-child(2) { color: var(--muted); font-size: 1rem; }
 }
+/* QR code: dark modules on white, the only light thing on the page, so phone cameras read it easily. */
+.qr-card { margin: 0; display: flex; align-items: center; gap: 18px; max-width: 26em; }
+.qr-card .qr { flex: none; width: 132px; height: 132px; border-radius: 10px; }
+.qr-card figcaption { color: var(--muted); font-size: 1rem; }
+.install-home .btn { margin-top: 4px; }
+.install-home .qr-card { margin-top: 26px; }
+@media (hover: none) and (pointer: coarse) { .install-home .qr-card { display: none; } }
+
+/* Install page: phone first. The reader holds a phone in front of the TV. */
+.inst .head nav a[aria-current] { color: #fff; text-decoration: underline; text-decoration-color: var(--teal-400); text-decoration-thickness: 2px; }
+.inst-hero { display: grid; gap: 28px; align-items: end; }
+.inst-hero h1 { font-size: clamp(2.6rem, 7vw, 5.2rem); }
+.inst-hero .qr-card { display: none; }
+.need { margin: 16px 0 0; max-width: 33em; color: var(--muted); font-size: 1rem; }
+.isteps { list-style: none; margin-top: clamp(30px, 6vw, 70px); padding-top: 0; padding-bottom: 0; }
+.istep, .done { padding-top: clamp(30px, 5vw, 56px); padding-bottom: clamp(30px, 5vw, 56px); border-top: 1px solid var(--line); }
+.istep h2, .done h2 { display: flex; align-items: center; gap: 16px; margin: 0 0 14px; font-weight: 800; font-size: clamp(1.55rem, 3vw, 2.3rem); line-height: 1.1; letter-spacing: -.012em; color: #fff; }
+.num { flex: none; display: inline-grid; place-items: center; width: 1.75em; height: 1.75em; border-radius: 50%; background: var(--teal-400); color: var(--teal-950); font-size: 1.15em; }
+.itext p, .itext li { margin: 0 0 12px; max-width: 34em; color: var(--text-2); }
+.itext b, .itext q { color: #fff; }
+.aside { color: var(--muted) !important; font-size: 1rem; }
+.ui { display: inline-block; padding: 0 .4em; border-radius: 6px; background: #142022; box-shadow: inset 0 0 0 1px #24393b; color: #fff; font-weight: 600; white-space: nowrap; }
+.shots { display: grid; gap: 18px; }
+.shot { margin: 18px 0 0; }
+.shots .shot { margin: 0; }
+.shot img { display: block; width: 100%; height: auto; border-radius: 12px; background: #0a0d0d; box-shadow: 0 0 0 1px #1d2728; }
+.shot figcaption { margin-top: 8px; color: var(--muted); font-size: .95rem; }
+
+/* The code (or, until it exists, its placeholder) and the address to type. */
+.code { display: inline-flex; flex-direction: column; gap: 2px; margin: 6px 0 14px; padding: 14px 22px 16px; border-radius: 16px; background: #0e1516; box-shadow: inset 0 0 0 2px var(--teal-400); }
+.code-label { color: var(--muted); font-size: .95rem; font-weight: 600; }
+.code-value { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: clamp(2.4rem, 11vw, 3.4rem); font-weight: 700; line-height: 1.1; letter-spacing: .12em; color: #fff; }
+.code.empty { display: flex; max-width: 34em; background: transparent; box-shadow: none; border: 2px dashed var(--abricot); }
+.code.empty .code-value { color: color-mix(in srgb, var(--abricot) 55%, transparent); }
+.code-soon { margin-top: 6px; color: var(--text-2); font-size: 1rem; }
+.code-soon b { color: #fff; }
+.alt { margin-bottom: 6px !important; }
+.addr { display: block; max-width: 34em; padding: 12px 16px; border-radius: 10px; background: #0e1516; box-shadow: inset 0 0 0 1px #24393b; color: #fff; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 1.02rem; line-height: 1.45; overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; }
+code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .92em; }
+
+/* Step 1 drawing (the emulator's Play Store needs an account, so this one is not a screenshot). */
+.illo-tv { display: grid; gap: 16px; padding: clamp(18px, 4vw, 30px); border-radius: 12px; background: #181c20; box-shadow: 0 0 0 1px #1d2728; font-family: system-ui, sans-serif; }
+.illo-search { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-radius: 999px; background: #2a3036; color: #e6eaee; font-size: 1.1rem; }
+.illo-app { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 14px; background: #e8eaed; color: #1d2228; }
+.illo-app b, .illo-app small { display: block; line-height: 1.25; }
+.illo-app small { color: #4a535c; font-size: .9rem; }
+.illo-icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 12px; background: #f47b20; flex: none; }
+.illo-btn { margin-left: auto; padding: 8px 16px; border-radius: 999px; background: #1d2228; color: #fff; font-weight: 600; font-size: .95rem; }
+
+.more { margin-top: 10px; padding-top: clamp(30px, 5vw, 56px); border-top: 1px solid var(--line); }
+.more details { max-width: 46em; border-bottom: 1px solid var(--line); }
+.more summary { cursor: pointer; padding: 18px 0; font-weight: 800; font-size: 1.2rem; color: #fff; list-style-position: outside; }
+.more summary:focus-visible { outline: 3px solid var(--teal-400); outline-offset: 3px; border-radius: 6px; }
+.more details p, .more details li { margin: 0 0 12px; color: var(--text-2); }
+.more details ul { margin: 0 0 18px; padding-left: 1.2em; }
+.more details[open] summary { color: var(--teal-300); }
+
+@media (min-width: 900px) {
+  .inst-hero { grid-template-columns: minmax(0, 1fr) auto; }
+  .inst-hero .qr-card { display: flex; flex-direction: column; align-items: flex-start; max-width: 15em; }
+  .inst-hero .qr-card .qr { width: 168px; height: 168px; }
+  .istep, .done { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: clamp(30px, 5vw, 70px); align-items: start; }
+  .istep > .shot, .done > .shot { margin-top: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .room, .set, .step { transition: none; }

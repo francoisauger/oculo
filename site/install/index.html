@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install Oculo on Google TV and Android TV</title>
+<meta name="description" content="Four steps with the free Downloader app to install Oculo on a Chromecast with Google TV, a Google TV set or any Android TV. After that, Oculo updates itself.">
+<meta name="theme-color" content="#020505">
+<link rel="canonical" href="https://francoisauger.github.io/oculo/install/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Install Oculo on Google TV and Android TV">
+<meta property="og:description" content="Four steps with the free Downloader app to install Oculo on a Chromecast with Google TV, a Google TV set or any Android TV. After that, Oculo updates itself.">
+<meta property="og:url" content="https://francoisauger.github.io/oculo/install/">
+<meta property="og:image" content="https://francoisauger.github.io/oculo/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="preload" href="../assets/fonts/nunito-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="inst">
+<div class="room" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap head">
+  <a class="logo" href="../" aria-label="Oculo, home"><svg viewBox="-40 -765 2945 805" role="img" aria-label="Oculo"><defs><linearGradient id="odf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d4f1f1"/></linearGradient><linearGradient id="ods" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2fe3f0"/><stop offset=".55" stop-color="#22d3c8"/><stop offset="1" stop-color="#78f5be"/></linearGradient><linearGradient id="odg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity=".06"/></linearGradient></defs><rect x="0" y="-725" width="860" height="725" rx="275" fill="url(#odf)"/><rect x="150" y="-607" width="560" height="489" rx="145" fill="url(#ods)"/><clipPath id="odc"><rect x="150" y="-607" width="560" height="489" rx="145"/></clipPath><path clip-path="url(#odc)" d="M150 -607 H710 V-558.1 Q458.0 -460.3 150 -225.57999999999998 Z" fill="url(#odg)"/><path d="M1211 0Q1131 0 1071.5 -31.5Q1012 -63 980.0 -121.0Q948 -179 948 -258Q948 -317 966.0 -364.0Q984 -411 1018.5 -444.0Q1053 -477 1102.0 -494.5Q1151 -512 1211 -512Q1242 -512 1277.0 -504.5Q1312 -497 1346 -479Q1366 -470 1373.5 -453.5Q1381 -437 1379.0 -419.5Q1377 -402 1366.5 -388.5Q1356 -375 1340.0 -370.5Q1324 -366 1304 -376Q1285 -387 1264.5 -392.0Q1244 -397 1226 -397Q1196 -397 1173.0 -387.5Q1150 -378 1134.5 -360.5Q1119 -343 1110.5 -317.0Q1102 -291 1102 -257Q1102 -191 1134.5 -153.5Q1167 -116 1226 -116Q1244 -116 1264.0 -120.5Q1284 -125 1304 -136Q1324 -146 1340.0 -141.0Q1356 -136 1365.5 -122.5Q1375 -109 1376.5 -91.5Q1378 -74 1370.5 -57.5Q1363 -41 1344 -32Q1310 -15 1276.0 -7.5Q1242 0 1211 0ZM1631 0Q1569 0 1528.0 -23.0Q1487 -46 1467.5 -92.5Q1448 -139 1448 -208V-434Q1448 -472 1467.5 -491.0Q1487 -510 1523 -510Q1559 -510 1579.0 -491.0Q1599 -472 1599 -434V-204Q1599 -160 1617.0 -138.5Q1635 -117 1674 -117Q1717 -117 1744.5 -147.5Q1772 -178 1772 -228V-434Q1772 -472 1791.5 -491.0Q1811 -510 1847 -510Q1884 -510 1903.5 -491.0Q1923 -472 1923 -434V-79Q1923 -2 1850 -2Q1814 -2 1795.0 -22.0Q1776 -42 1776 -79V-146L1791 -107Q1769 -56 1728.0 -28.0Q1687 0 1631 0ZM2217 0Q2128 0 2084.0 -49.5Q2040 -99 2040 -197V-648Q2040 -686 2059.5 -705.5Q2079 -725 2116 -725Q2152 -725 2171.5 -705.5Q2191 -686 2191 -648V-203Q2191 -162 2208.5 -142.5Q2226 -123 2255 -123Q2263 -123 2270.0 -124.0Q2277 -125 2285 -125Q2301 -127 2307.5 -115.5Q2314 -104 2314 -70Q2314 -40 2302.0 -24.5Q2290 -9 2265 -4Q2255 -3 2242.0 -1.5Q2229 0 2217 0ZM2604 0Q2525 0 2466.5 -31.0Q2408 -62 2376.0 -120.0Q2344 -178 2344 -257Q2344 -316 2362.0 -363.0Q2380 -410 2414.5 -443.5Q2449 -477 2497.0 -494.5Q2545 -512 2604 -512Q2683 -512 2741.5 -481.0Q2800 -450 2832.5 -393.0Q2865 -336 2865 -257Q2865 -197 2846.5 -150.0Q2828 -103 2794.0 -69.0Q2760 -35 2711.5 -17.5Q2663 0 2604 0ZM2604 -113Q2637 -113 2661.0 -129.0Q2685 -145 2699.0 -176.5Q2713 -208 2713 -257Q2713 -330 2683.0 -364.5Q2653 -399 2604 -399Q2572 -399 2547.5 -384.0Q2523 -369 2509.5 -337.5Q2496 -306 2496 -257Q2496 -184 2526.0 -148.5Q2556 -113 2604 -113Z" fill="#ffffff"/></svg></a>
+  <nav aria-label="Main">
+    <a href="../#tour">Features</a>
+    <a href="../#privacy">Privacy</a>
+    <a href="../#source">Source</a>
+    <a class="keep" href="./" aria-current="page">Install</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="wrap hero inst-hero">
+    <div>
+      <h1>Install Oculo</h1>
+      <p class="lead">Four steps on your Google TV or Android TV, about five minutes. Keep this page open on your phone and follow along with the remote.</p>
+      <p class="need">You need the TV’s remote and an internet connection. Oculo is free, and so is everything below.</p>
+    </div>
+    <figure class="qr-card"><svg class="qr" viewBox="0 0 41 41" role="img" aria-label="QR code that opens francoisauger.github.io/oculo/install/" shape-rendering="crispEdges"><rect width="41" height="41" fill="#fff"/><path fill="#020505" d="M4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM17 4h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM23 4h1v1h-1zM27 4h1v1h-1zM30 4h1v1h-1zM31 4h1v1h-1zM32 4h1v1h-1zM33 4h1v1h-1zM34 4h1v1h-1zM35 4h1v1h-1zM36 4h1v1h-1zM4 5h1v1h-1zM10 5h1v1h-1zM14 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM17 5h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM21 5h1v1h-1zM25 5h1v1h-1zM26 5h1v1h-1zM30 5h1v1h-1zM36 5h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM16 6h1v1h-1zM17 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM25 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM30 6h1v1h-1zM32 6h1v1h-1zM33 6h1v1h-1zM34 6h1v1h-1zM36 6h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM14 7h1v1h-1zM16 7h1v1h-1zM18 7h1v1h-1zM20 7h1v1h-1zM24 7h1v1h-1zM28 7h1v1h-1zM30 7h1v1h-1zM32 7h1v1h-1zM33 7h1v1h-1zM34 7h1v1h-1zM36 7h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM17 8h1v1h-1zM19 8h1v1h-1zM21 8h1v1h-1zM22 8h1v1h-1zM27 8h1v1h-1zM30 8h1v1h-1zM32 8h1v1h-1zM33 8h1v1h-1zM34 8h1v1h-1zM36 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM16 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM21 9h1v1h-1zM24 9h1v1h-1zM26 9h1v1h-1zM28 9h1v1h-1zM30 9h1v1h-1zM36 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM32 10h1v1h-1zM33 10h1v1h-1zM34 10h1v1h-1zM35 10h1v1h-1zM36 10h1v1h-1zM12 11h1v1h-1zM13 11h1v1h-1zM14 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM22 11h1v1h-1zM25 11h1v1h-1zM26 11h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM17 12h1v1h-1zM18 12h1v1h-1zM19 12h1v1h-1zM21 12h1v1h-1zM24 12h1v1h-1zM26 12h1v1h-1zM27 12h1v1h-1zM28 12h1v1h-1zM30 12h1v1h-1zM31 12h1v1h-1zM32 12h1v1h-1zM33 12h1v1h-1zM34 12h1v1h-1zM4 13h1v1h-1zM6 13h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM22 13h1v1h-1zM23 13h1v1h-1zM24 13h1v1h-1zM27 13h1v1h-1zM30 13h1v1h-1zM31 13h1v1h-1zM33 13h1v1h-1zM34 13h1v1h-1zM36 13h1v1h-1zM5 14h1v1h-1zM7 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM13 14h1v1h-1zM19 14h1v1h-1zM22 14h1v1h-1zM24 14h1v1h-1zM26 14h1v1h-1zM28 14h1v1h-1zM30 14h1v1h-1zM32 14h1v1h-1zM34 14h1v1h-1zM35 14h1v1h-1zM4 15h1v1h-1zM6 15h1v1h-1zM7 15h1v1h-1zM12 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM18 15h1v1h-1zM24 15h1v1h-1zM25 15h1v1h-1zM26 15h1v1h-1zM27 15h1v1h-1zM29 15h1v1h-1zM32 15h1v1h-1zM33 15h1v1h-1zM34 15h1v1h-1zM35 15h1v1h-1zM36 15h1v1h-1zM6 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM13 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM19 16h1v1h-1zM22 16h1v1h-1zM25 16h1v1h-1zM27 16h1v1h-1zM28 16h1v1h-1zM29 16h1v1h-1zM31 16h1v1h-1zM32 16h1v1h-1zM33 16h1v1h-1zM35 16h1v1h-1zM36 16h1v1h-1zM6 17h1v1h-1zM7 17h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM11 17h1v1h-1zM13 17h1v1h-1zM15 17h1v1h-1zM17 17h1v1h-1zM18 17h1v1h-1zM19 17h1v1h-1zM20 17h1v1h-1zM24 17h1v1h-1zM27 17h1v1h-1zM30 17h1v1h-1zM34 17h1v1h-1zM35 17h1v1h-1zM36 17h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM13 18h1v1h-1zM15 18h1v1h-1zM16 18h1v1h-1zM17 18h1v1h-1zM18 18h1v1h-1zM21 18h1v1h-1zM23 18h1v1h-1zM25 18h1v1h-1zM29 18h1v1h-1zM30 18h1v1h-1zM32 18h1v1h-1zM33 18h1v1h-1zM35 18h1v1h-1zM4 19h1v1h-1zM8 19h1v1h-1zM11 19h1v1h-1zM12 19h1v1h-1zM13 19h1v1h-1zM14 19h1v1h-1zM15 19h1v1h-1zM17 19h1v1h-1zM20 19h1v1h-1zM23 19h1v1h-1zM24 19h1v1h-1zM25 19h1v1h-1zM26 19h1v1h-1zM28 19h1v1h-1zM29 19h1v1h-1zM30 19h1v1h-1zM32 19h1v1h-1zM33 19h1v1h-1zM34 19h1v1h-1zM6 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1zM21 20h1v1h-1zM23 20h1v1h-1zM26 20h1v1h-1zM28 20h1v1h-1zM29 20h1v1h-1zM31 20h1v1h-1zM32 20h1v1h-1zM33 20h1v1h-1zM36 20h1v1h-1zM6 21h1v1h-1zM8 21h1v1h-1zM9 21h1v1h-1zM12 21h1v1h-1zM13 21h1v1h-1zM18 21h1v1h-1zM20 21h1v1h-1zM21 21h1v1h-1zM22 21h1v1h-1zM23 21h1v1h-1zM24 21h1v1h-1zM26 21h1v1h-1zM27 21h1v1h-1zM30 21h1v1h-1zM31 21h1v1h-1zM33 21h1v1h-1zM34 21h1v1h-1zM36 21h1v1h-1zM4 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM15 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM21 22h1v1h-1zM24 22h1v1h-1zM26 22h1v1h-1zM29 22h1v1h-1zM30 22h1v1h-1zM31 22h1v1h-1zM32 22h1v1h-1zM34 22h1v1h-1zM35 22h1v1h-1zM5 23h1v1h-1zM6 23h1v1h-1zM13 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM21 23h1v1h-1zM22 23h1v1h-1zM23 23h1v1h-1zM24 23h1v1h-1zM28 23h1v1h-1zM30 23h1v1h-1zM31 23h1v1h-1zM32 23h1v1h-1zM33 23h1v1h-1zM34 23h1v1h-1zM35 23h1v1h-1zM36 23h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM18 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM28 24h1v1h-1zM29 24h1v1h-1zM31 24h1v1h-1zM32 24h1v1h-1zM33 24h1v1h-1zM35 24h1v1h-1zM36 24h1v1h-1zM4 25h1v1h-1zM5 25h1v1h-1zM7 25h1v1h-1zM9 25h1v1h-1zM11 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM15 25h1v1h-1zM17 25h1v1h-1zM19 25h1v1h-1zM21 25h1v1h-1zM22 25h1v1h-1zM25 25h1v1h-1zM27 25h1v1h-1zM29 25h1v1h-1zM30 25h1v1h-1zM31 25h1v1h-1zM33 25h1v1h-1zM34 25h1v1h-1zM36 25h1v1h-1zM4 26h1v1h-1zM10 26h1v1h-1zM11 26h1v1h-1zM14 26h1v1h-1zM15 26h1v1h-1zM18 26h1v1h-1zM19 26h1v1h-1zM20 26h1v1h-1zM22 26h1v1h-1zM24 26h1v1h-1zM28 26h1v1h-1zM29 26h1v1h-1zM32 26h1v1h-1zM33 26h1v1h-1zM34 26h1v1h-1zM35 26h1v1h-1zM4 27h1v1h-1zM6 27h1v1h-1zM11 27h1v1h-1zM14 27h1v1h-1zM17 27h1v1h-1zM18 27h1v1h-1zM19 27h1v1h-1zM25 27h1v1h-1zM26 27h1v1h-1zM30 27h1v1h-1zM32 27h1v1h-1zM33 27h1v1h-1zM34 27h1v1h-1zM36 27h1v1h-1zM4 28h1v1h-1zM7 28h1v1h-1zM9 28h1v1h-1zM10 28h1v1h-1zM11 28h1v1h-1zM12 28h1v1h-1zM14 28h1v1h-1zM16 28h1v1h-1zM19 28h1v1h-1zM20 28h1v1h-1zM21 28h1v1h-1zM26 28h1v1h-1zM28 28h1v1h-1zM29 28h1v1h-1zM30 28h1v1h-1zM31 28h1v1h-1zM32 28h1v1h-1zM35 28h1v1h-1zM36 28h1v1h-1zM12 29h1v1h-1zM14 29h1v1h-1zM15 29h1v1h-1zM18 29h1v1h-1zM20 29h1v1h-1zM23 29h1v1h-1zM24 29h1v1h-1zM25 29h1v1h-1zM28 29h1v1h-1zM32 29h1v1h-1zM34 29h1v1h-1zM36 29h1v1h-1zM4 30h1v1h-1zM5 30h1v1h-1zM6 30h1v1h-1zM7 30h1v1h-1zM8 30h1v1h-1zM9 30h1v1h-1zM10 30h1v1h-1zM14 30h1v1h-1zM15 30h1v1h-1zM16 30h1v1h-1zM19 30h1v1h-1zM22 30h1v1h-1zM24 30h1v1h-1zM25 30h1v1h-1zM27 30h1v1h-1zM28 30h1v1h-1zM30 30h1v1h-1zM32 30h1v1h-1zM34 30h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM12 31h1v1h-1zM13 31h1v1h-1zM14 31h1v1h-1zM16 31h1v1h-1zM18 31h1v1h-1zM19 31h1v1h-1zM24 31h1v1h-1zM25 31h1v1h-1zM26 31h1v1h-1zM27 31h1v1h-1zM28 31h1v1h-1zM32 31h1v1h-1zM33 31h1v1h-1zM34 31h1v1h-1zM35 31h1v1h-1zM36 31h1v1h-1zM4 32h1v1h-1zM6 32h1v1h-1zM7 32h1v1h-1zM8 32h1v1h-1zM10 32h1v1h-1zM12 32h1v1h-1zM13 32h1v1h-1zM15 32h1v1h-1zM22 32h1v1h-1zM25 32h1v1h-1zM28 32h1v1h-1zM29 32h1v1h-1zM30 32h1v1h-1zM31 32h1v1h-1zM32 32h1v1h-1zM33 32h1v1h-1zM35 32h1v1h-1zM36 32h1v1h-1zM4 33h1v1h-1zM6 33h1v1h-1zM7 33h1v1h-1zM8 33h1v1h-1zM10 33h1v1h-1zM12 33h1v1h-1zM14 33h1v1h-1zM19 33h1v1h-1zM20 33h1v1h-1zM24 33h1v1h-1zM25 33h1v1h-1zM26 33h1v1h-1zM29 33h1v1h-1zM32 33h1v1h-1zM33 33h1v1h-1zM36 33h1v1h-1zM4 34h1v1h-1zM6 34h1v1h-1zM7 34h1v1h-1zM8 34h1v1h-1zM10 34h1v1h-1zM12 34h1v1h-1zM13 34h1v1h-1zM15 34h1v1h-1zM17 34h1v1h-1zM18 34h1v1h-1zM23 34h1v1h-1zM25 34h1v1h-1zM28 34h1v1h-1zM29 34h1v1h-1zM30 34h1v1h-1zM31 34h1v1h-1zM34 34h1v1h-1zM4 35h1v1h-1zM10 35h1v1h-1zM13 35h1v1h-1zM14 35h1v1h-1zM16 35h1v1h-1zM17 35h1v1h-1zM18 35h1v1h-1zM20 35h1v1h-1zM22 35h1v1h-1zM23 35h1v1h-1zM24 35h1v1h-1zM25 35h1v1h-1zM26 35h1v1h-1zM27 35h1v1h-1zM32 35h1v1h-1zM33 35h1v1h-1zM34 35h1v1h-1zM4 36h1v1h-1zM5 36h1v1h-1zM6 36h1v1h-1zM7 36h1v1h-1zM8 36h1v1h-1zM9 36h1v1h-1zM10 36h1v1h-1zM12 36h1v1h-1zM15 36h1v1h-1zM16 36h1v1h-1zM18 36h1v1h-1zM21 36h1v1h-1zM23 36h1v1h-1zM24 36h1v1h-1zM26 36h1v1h-1zM27 36h1v1h-1zM28 36h1v1h-1zM29 36h1v1h-1zM30 36h1v1h-1zM31 36h1v1h-1zM35 36h1v1h-1z"/></svg><figcaption>On a computer? Scan this with your phone to have the steps in your hand.</figcaption></figure>
+  </section>
+
+  <ol class="wrap isteps">
+    <li class="istep" id="step-1">
+      <div class="itext">
+        <h2><span class="num" aria-hidden="true">1</span>Get Downloader</h2>
+        <p>On the TV’s home screen, go to <span class="ui">Search</span> and type <b>Downloader</b>. Pick <b>Downloader</b> by <b>AFTVnews</b> and choose <span class="ui">Install</span>. It is free.</p>
+        <p class="aside">Oculo is not on Google Play. Downloader is a well-known app that brings it to the TV.</p>
+      </div>
+      <figure class="shot illo">
+        <div class="illo-tv" aria-hidden="true">
+          <div class="illo-search"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Downloader</div>
+          <div class="illo-app"><span class="illo-icon"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 4v10m-4.5-4.5L12 14l4.5-4.5M6 19h12" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Downloader</b><small>AFTVnews</small></span><span class="illo-btn">Install</span></div>
+        </div>
+        <figcaption>Drawing: look for this name and the orange icon. Your TV’s screen looks different.</figcaption>
+      </figure>
+    </li>
+
+    <li class="istep" id="step-2">
+      <div class="itext">
+        <h2><span class="num" aria-hidden="true">2</span>Turn on developer options</h2>
+        <p>Open <span class="ui">Settings</span> (the gear at the top right of the home screen), then <span class="ui">System</span> › <span class="ui">About</span>.</p>
+        <p>Scroll down to <span class="ui">Android TV OS build</span> and press the center button of the remote <b>7 times</b>, until the TV says <q>You are now a developer!</q></p>
+        <p class="aside">This only unlocks the setting used in step 4. Nothing else to change.</p>
+      </div>
+      <div class="shots">
+      <figure class="shot">
+        <img src="../assets/install/system-about.webp" width="860" height="460" alt="Google TV settings, System screen, with About selected." loading="lazy" decoding="async">
+        <figcaption>Settings › System › About</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="../assets/install/build-toast.webp" width="1120" height="320" alt="About screen: Android TV OS build is selected and a message says: You are now a developer!" loading="lazy" decoding="async">
+        <figcaption>Seven presses on Android TV OS build.</figcaption>
+      </figure>
+      </div>
+    </li>
+
+    <li class="istep" id="step-3">
+      <div class="itext">
+        <h2><span class="num" aria-hidden="true">3</span>Type the code in Downloader</h2>
+        <p>Open Downloader. It shows a web page, sometimes with a privacy notice: close the notice, then select the box at the top, <q>Click here to enter a URL, Short Code, or Search Term…</q></p>
+      <div class="code empty"><span class="code-label">Downloader code</span><strong class="code-value" aria-hidden="true">• • • • •</strong><span class="code-soon">Coming soon. Until then, type this address, with a capital O in <b>Oculo.apk</b>:</span></div>
+      <p><code class="addr">github.com/<wbr>francoisauger/<wbr>oculo/<wbr>releases/<wbr>latest/<wbr>download/<wbr>Oculo.apk</code></p>
+        <p>Choose <span class="ui">Load</span>. The download takes a few seconds.</p>
+      </div>
+      <figure class="shot">
+        <img src="../assets/install/downloader-address.webp" width="1200" height="402" alt="Downloader’s entry box with the Oculo address typed in, and the Clear, Cancel and Load buttons." loading="lazy" decoding="async">
+        <figcaption>The address typed in Downloader.</figcaption>
+      </figure>
+    </li>
+
+    <li class="istep" id="step-4">
+      <div class="itext">
+        <h2><span class="num" aria-hidden="true">4</span>Allow Downloader, then install</h2>
+        <p>The first time, the TV stops with a message: your TV <q>isn’t allowed to install unknown apps from this source</q>. Choose <span class="ui">Settings</span>.</p>
+        <p>On <span class="ui">Install unknown apps</span>, select <span class="ui">Downloader</span>: it changes to <b>Allowed</b>.</p>
+        <p>Android then asks <q>Do you want to install this app?</q> Choose <span class="ui">Install</span>, then <span class="ui">Open</span>.</p>
+        <p class="aside">Back in Downloader instead? Choose <span class="ui">Install</span> in its Status window.</p>
+      </div>
+      <div class="shots">
+      <figure class="shot">
+        <img src="../assets/install/not-allowed.webp" width="992" height="427" alt="Message from Downloader: For your security, your TV currently isn’t allowed to install unknown apps from this source. You can change this in Settings. Buttons: Settings, Cancel." loading="lazy" decoding="async">
+        <figcaption>The message: choose Settings.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="../assets/install/unknown-sources.webp" width="760" height="600" alt="Install unknown apps screen, with Downloader marked Not allowed and its switch off." loading="lazy" decoding="async">
+        <figcaption>Select Downloader to turn it on.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="../assets/install/install-prompt.webp" width="992" height="415" alt="Android’s prompt for Oculo: Do you want to install this app? Buttons: Install, Cancel." loading="lazy" decoding="async">
+        <figcaption>Install, then Open.</figcaption>
+      </figure>
+      </div>
+    </li>
+  </ol>
+
+  <section class="wrap done" id="update">
+    <div class="itext">
+      <h2>That’s it. Oculo updates itself.</h2>
+      <p>When a new version comes out, an <span class="ui">Update</span> section appears at the top of Oculo’s left rail. Choose it, then <span class="ui">Install update</span>. The first time, Android asks to allow Oculo to install apps: turn on <span class="ui">Oculo</span>, as you did for Downloader.</p>
+      <p>Oculo no longer needs Downloader. Keep it or uninstall it, as you like.</p>
+    </div>
+    <figure class="shot">
+      <img src="../assets/tv-poster.webp" width="1128" height="636" alt="Oculo’s home screen: the left rail, a search bar and rows of videos." loading="lazy" decoding="async">
+      <figcaption>Oculo’s home screen, drawn for this site (the videos are invented).</figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap more" aria-label="More help">
+    <details>
+      <summary>Other Android TV (not Google TV)</summary>
+      <p>Sony, Philips and other TVs with the older Android TV home, NVIDIA Shield, Xiaomi Mi Box and other boxes: skip step 2. Install Downloader from the Play Store, then do steps 3 and 4.</p>
+      <p>If the TV does not offer <span class="ui">Settings</span> at step 4, look in Settings for <span class="ui">Unknown sources</span> or <span class="ui">Install unknown apps</span>, often under <span class="ui">Device Preferences</span> › <span class="ui">Security &amp; restrictions</span>, and turn on Downloader. Names vary between brands.</p>
+      <p>Amazon Fire TV with Fire OS: Downloader is in the Amazon Appstore, and the switch is in <span class="ui">Settings</span> › <span class="ui">My Fire TV</span> › <span class="ui">Developer options</span> › <span class="ui">Install unknown apps</span>.</p>
+    </details>
+    <details>
+      <summary>Other ways to install</summary>
+      <p>With a USB stick: download the APK on a computer from <a href="https://github.com/francoisauger/oculo/releases/latest">GitHub Releases</a>, copy it to the stick and open it with a file manager on the TV.</p>
+      <p>With ADB from a computer: <code>adb install</code> followed by the APK. Details in the <a href="https://github.com/francoisauger/oculo#installation">installation notes</a>.</p>
+    </details>
+    <details>
+      <summary>It doesn’t install?</summary>
+      <ul>
+        <li>Free some space (<span class="ui">Settings</span> › <span class="ui">System</span> › <span class="ui">Storage</span>), then try again.</li>
+        <li>Install to the TV’s internal storage, not to a USB drive or an SD card.</li>
+        <li>Download it again: in Downloader’s Status window choose <span class="ui">Delete</span>, then type the address again and choose <span class="ui">Load</span>.</li>
+        <li>Google Play Protect may warn that it does not know the app, since Oculo is not on Google Play. If it does, choose <span class="ui">More details</span>, then <span class="ui">Install anyway</span>.</li>
+        <li>Another Oculo is already there (one you built yourself, for example)? Uninstall it first.</li>
+        <li>On Android 5, the current Downloader does not install (it needs Android 6). Use a USB stick or ADB instead.</li>
+        <li>Updates never show? If you use a DNS filter, allow <code>github.com</code> and <code>release-assets.githubusercontent.com</code>.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>What it runs on</summary>
+      <p>Android TV and Google TV, Android 5 and up: TVs from Sony, TCL, Hisense, Philips and others, Chromecast with Google TV, Google TV Streamer, NVIDIA Shield, Android TV boxes, and Fire TV devices with Fire OS.</p>
+      <p>Not on phones or tablets, and not on TVs that don’t run Android: Fire TV with Vega OS, Samsung (Tizen), LG (webOS), Roku, Apple TV. <a href="https://github.com/francoisauger/oculo/blob/oculo/docs/DEVICE-SUPPORT.md">Device support</a> has the details.</p>
+    </details>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <span>Oculo is not affiliated with YouTube or Google.</span>
+  <span>This site loads nothing from anywhere else: no trackers, no outside fonts.</span>
+  <span class="by">Oculo</span>
+</footer>
+</body>
+</html>

@@ -5,6 +5,10 @@
 #   scripts/publish-release.sh            # build, check, tag v<version>, create the release, verify the download URLs
 #   scripts/publish-release.sh --dry-run  # build, check and write the manifest only (no tag, no release)
 #
+# Each release also carries Oculo.apk, a copy of the armeabi-v7a APK under a fixed name, so that
+# https://github.com/francoisauger/oculo/releases/latest/download/Oculo.apk always gives the latest version (the address
+# the website's install page and its Downloader code point to; armeabi-v7a runs on every ARM TV, 32- and 64-bit).
+#
 # Refuses when: not on branch oculo, tracked changes, HEAD not pushed to origin/oculo, submodules not at their pinned
 # commits, tag v<version> or its release already exists, no CHANGELOG.md section for the version, no signing config,
 # an APK not signed with the Oculo key or not carrying the expected package / versionCode.
@@ -15,12 +19,14 @@ BRANCH="oculo"
 PACKAGE="com.francoisauger.oculo"
 ABIS=(armeabi-v7a arm64-v8a x86)
 MANIFEST_NAME="oculo_stable.json"
+FIXED_ABI="armeabi-v7a"   # the APK copied as FIXED_NAME
+FIXED_NAME="Oculo.apk"
 
 DRY_RUN=0
 for arg in "$@"; do
     case "$arg" in
         --dry-run) DRY_RUN=1 ;;
-        -h|--help) sed -n '2,11p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
         *) echo "Unknown argument: $arg" >&2; exit 2 ;;
     esac
 done
@@ -122,6 +128,10 @@ for abi in "${ABIS[@]}"; do
     (cd "$OUT" && shasum -a 256 "$name" >> SHA256SUMS.txt)
     echo "ok  $name  $(du -h "$src" | cut -f1)"
 done
+# The fixed-name copy for the install page (same bytes as the armeabi-v7a APK checked above).
+cp "$OUT/Oculo_${VERSION}_${FIXED_ABI}.apk" "$OUT/$FIXED_NAME"
+(cd "$OUT" && shasum -a 256 "$FIXED_NAME" >> SHA256SUMS.txt)
+echo "ok  $FIXED_NAME = Oculo_${VERSION}_${FIXED_ABI}.apk"
 
 # --- Manifest (SmartTube updater format, OCULO.md « In-app updates ») -------------------------------------------
 step "Manifest $MANIFEST_NAME"
@@ -144,6 +154,7 @@ json.dump(manifest, open(f'{out}/oculo_stable.json', 'w', encoding='utf-8'), ens
 with open(f'{out}/notes.md', 'w', encoding='utf-8') as f:
     f.write('\n'.join(f'- {b}' for b in changelog[version]) + '\n\n')
     f.write(f'APK : `Oculo_{version}_armeabi-v7a.apk` (Android TV 32 bits, dont la TCL), `arm64-v8a`, `x86`. '
+            f'`Oculo.apk` = copie de `armeabi-v7a` sous un nom fixe (adresse de la page d’installation du site). '
             f'Oculo se met à jour tout seul à partir de ce manifeste (`oculo_stable.json`).\n')
 PY
 python3 -m json.tool "$OUT/$MANIFEST_NAME" >/dev/null
@@ -160,6 +171,7 @@ git tag -a "$TAG" -m "Oculo $VERSION"
 git push -q origin "refs/tags/$TAG"
 assets=("$OUT/$MANIFEST_NAME" "$OUT/SHA256SUMS.txt")
 for abi in "${ABIS[@]}"; do assets+=("$OUT/Oculo_${VERSION}_${abi}.apk"); done
+assets+=("$OUT/$FIXED_NAME")
 gh release create "$TAG" --repo "$REPO" --verify-tag --latest --title "Oculo $VERSION" \
     --notes-file "$OUT/notes.md" "${assets[@]}"
 
@@ -188,6 +200,11 @@ for abi in "${ABIS[@]}"; do
         || die "$name downloaded from GitHub differs from the local build"
     echo "ok  $url (sha256 matches)"
 done
+FIXED_URL="https://github.com/$REPO/releases/latest/download/$FIXED_NAME"
+fetch "$FIXED_URL" "$VERIFY/$FIXED_NAME" || die "$FIXED_URL does not answer 200"
+[ "$(shasum -a 256 < "$VERIFY/$FIXED_NAME" | cut -d' ' -f1)" = "$(shasum -a 256 < "$OUT/Oculo_${VERSION}_${FIXED_ABI}.apk" | cut -d' ' -f1)" ] \
+    || die "$FIXED_URL is not this release's $FIXED_ABI APK"
+echo "ok  $FIXED_URL (sha256 matches $FIXED_ABI)"
 echo
 echo "Hosts in the redirect chain (what a TV must be able to reach):"
 { curl -sSIL "$LATEST"; curl -sSIL "$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['package']['downloadUrlList'][0])" "$VERIFY/$MANIFEST_NAME")"; } \

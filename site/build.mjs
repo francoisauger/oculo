@@ -1,14 +1,24 @@
-// Builds the two pages of the Oculo site from one template: index.html (English, the main language)
-// and fr/index.html (French). No dependency: `node site/build.mjs`.
+// Builds the pages of the Oculo site: index.html (English, the main language), fr/index.html (French),
+// install/index.html (English install guide) and 404.html. No dependency: `node site/build.mjs`.
 // The output is committed, so the site stays plain static files (GitHub Pages serves them as is).
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { qrSvg } from './qr.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SITE = 'https://francoisauger.github.io/oculo/';
 const REPO = 'https://github.com/francoisauger/oculo';
 const UPSTREAM = 'https://github.com/yuliskov/SmartTube';
+const INSTALL_URL = `${SITE}install/`;
+// Fixed download address: scripts/publish-release.sh uploads a copy of the armeabi-v7a APK as Oculo.apk
+// with every release, so this always gives the latest version (it runs on every ARM TV, 32 and 64 bit).
+const APK_URL = `${REPO}/releases/latest/download/Oculo.apk`;
+const APK_SHORT = APK_URL.replace(/^https:\/\//, ''); // what to type in Downloader (it adds the scheme itself)
+// The Downloader short code (aftv.news) for APK_URL. Empty until it is created: the install page then shows
+// a placeholder where the code goes and asks to type APK_SHORT instead.
+const DOWNLOADER_CODE = '';
+const addr = () => `<code class="addr">${APK_SHORT.replace(/\//g, '/<wbr>')}</code>`;
 const logo = readFileSync(join(here, 'assets/logo-dark.svg'), 'utf8').trim().replace(' xmlns="http://www.w3.org/2000/svg"', '');
 
 const a = (href, text) => `<a href="${href}">${text}</a>`;
@@ -17,18 +27,18 @@ const COPY = {
   en: {
     path: '', other: { href: 'fr/', lang: 'fr', label: 'Français' },
     title: 'Oculo: a calm video app for Android TV',
-    description: 'Oculo is a free, open-source app for Android TV and Google TV, with an interface made for the remote: Continue watching, a glow that follows the picture, SponsorBlock, no tracking.',
+    description: 'Oculo is a free, open-source app for Android TV and Google TV, with an interface made for the remote: a refined interface, Continue watching, SponsorBlock, no tracking.',
     skip: 'Skip to content', home: 'Oculo, home', navLabel: 'Main',
-    nav: ['Features', 'Privacy', 'Source'],
+    nav: ['Features', 'Privacy', 'Source', 'Install'],
     h1: 'Your videos, on the big screen.',
     lead: 'Oculo is a free, open-source app for Android TV and Google TV. It plays YouTube in a calm interface made for the remote and readable from the couch.',
-    cta: 'View the code on GitHub', ctaNote: 'Install: coming with version 1.0.',
+    cta: 'How to install', ctaHref: 'install/', cta2: 'View the code on GitHub',
     heroTv: 'The Oculo home screen. The arrow keys move the selection.',
     keys: 'This TV works. Click it, then try the arrow keys.', touch: 'This TV works. Tap a video.',
     tourTv: 'Oculo, showing the feature described beside it',
     steps: [
       ['continue', 'Pick up where you left off', ['The Continue watching row keeps what you started in the last 48 hours and did not finish. It is built from what is on the TV, with no network call.', 'Long-press a video and it stops showing up there.']],
-      ['glow', 'The light follows the picture', ['The background takes the color of the video in focus, and a white ring breathes around it. You always know where you are, even from the back of the room.']],
+      ['glow', 'Free, and made with care', ['Open source does not have to look unfinished. Every screen was redrawn with the same attention: calm colors, clear type, smooth movement.', 'Easy to follow from the couch, and easy on the eyes.']],
       ['remote', 'Made for a remote', ['One press left opens the sections. One press up reaches search, by voice or by typing. The clock stays in its corner.']],
       ['player', 'Sponsor segments skip themselves', ['SponsorBlock skips the segments its community has flagged. A small notice says so, then gets out of the way.']],
       ['signin', 'Nothing leaves the TV without a reason', ['No analytics, no crash reports. Even the sign-in QR code is made on the TV instead of by an outside service.']],
@@ -53,17 +63,19 @@ const COPY = {
     ],
     installH: 'Installing',
     install: [
-      'Not yet. Version 1.0 will be the first public release, and the steps will be here.',
-      'It will run on Android TV and Google TV, Android 5 and up. It is not made for phones or tablets.',
+      'Four steps on the TV with the free Downloader app, about five minutes. After that, Oculo updates itself.',
+      'It runs on Android TV and Google TV, Android 5 and up. It is not made for phones or tablets.',
     ],
+    installLink: 'Follow the install steps',
+    installQr: 'Scan with your phone to follow the steps in front of the TV.',
     foot: ['Oculo is not affiliated with YouTube or Google.', 'This site loads nothing from anywhere else: no trackers, no outside fonts.'],
-    by: 'Oculo, by Arix',
+    by: 'Oculo',
     nf: ['Nothing on this channel', 'This page does not exist.', 'Back to Oculo'],
   },
   fr: {
     path: 'fr/', other: { href: '../', lang: 'en', label: 'English' },
     title: 'Oculo : une app vidéo calme pour Android TV',
-    description: 'Oculo est une app libre et gratuite pour Android TV et Google TV, avec une interface faite pour la télécommande : Continuer à regarder, une lueur qui suit l’image, SponsorBlock, aucun pistage.',
+    description: 'Oculo est une app libre et gratuite pour Android TV et Google TV, avec une interface faite pour la télécommande : une interface soignée, Continuer à regarder, SponsorBlock, aucun pistage.',
     skip: 'Aller au contenu', home: 'Oculo, accueil', navLabel: 'Principale',
     nav: ['Fonctions', 'Vie privée', 'Code source'],
     h1: 'Vos vidéos, sur le grand écran.',
@@ -74,7 +86,7 @@ const COPY = {
     tourTv: 'Oculo, montrant la fonction décrite à côté',
     steps: [
       ['continue', 'Reprendre où vous étiez', ['La rangée « Continuer à regarder » garde ce que vous avez commencé depuis 48 heures sans le terminer. Elle se remplit à partir de ce qui est sur la télé, sans aucun appel réseau.', 'Un appui long sur une vidéo, et elle n’y revient plus.']],
-      ['glow', 'La lumière suit l’image', ['Le fond prend la couleur de la vidéo sélectionnée, et un anneau blanc respire autour d’elle. On sait toujours où on est, même du fond du salon.']],
+      ['glow', 'Gratuite, et soignée', ['Libre ne veut pas dire négligé. Chaque écran a été redessiné avec le même soin : des couleurs calmes, un texte clair, des mouvements doux.', 'Facile à suivre du divan, et agréable pour les yeux.']],
       ['remote', 'Faite pour la télécommande', ['Une pression à gauche ouvre les sections. Une pression en haut mène à la recherche, à la voix ou au clavier. L’heure reste dans son coin.']],
       ['player', 'Les commandites passent toutes seules', ['SponsorBlock saute les segments signalés par sa communauté. Un petit avis le dit, puis s’efface.']],
       ['signin', 'Rien ne sort de la télé sans raison', ['Aucune statistique d’usage, aucun rapport de plantage. Même le code QR de connexion est fabriqué sur la télé plutôt que par un service externe.']],
@@ -103,12 +115,12 @@ const COPY = {
       'Elle fonctionnera sur Android TV et Google TV, Android 5 et plus. Elle n’est pas faite pour les téléphones ni les tablettes.',
     ],
     foot: ['Oculo n’est pas affilié à YouTube ni à Google.', 'Ce site ne charge rien d’ailleurs : ni pisteur, ni police externe.'],
-    by: 'Oculo, by Arix',
+    by: 'Oculo',
     nf: ['Rien sur cette chaîne', 'Cette page n’existe pas.', 'Retour à Oculo'],
   },
 };
 
-function head(c, lang, root, extra = '') {
+function head(c, lang, root, extra = '', tv = true) {
   return `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -121,8 +133,8 @@ ${extra}<link rel="icon" href="${root}assets/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="${root}assets/apple-touch-icon.png">
 <link rel="preload" href="${root}assets/fonts/nunito-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${root}assets/site.css">
-<link rel="stylesheet" href="${root}assets/tv.css">
-</head>`;
+${tv ? `<link rel="stylesheet" href="${root}assets/tv.css">
+` : ''}</head>`;
 }
 
 function page(lang) {
@@ -155,7 +167,8 @@ ${ps.map((p) => `        <p>${p}</p>`).join('\n')}
     <a href="#tour">${c.nav[0]}</a>
     <a href="#privacy">${c.nav[1]}</a>
     <a href="#source">${c.nav[2]}</a>
-    <a class="lang" href="${c.other.href}" lang="${c.other.lang}" hreflang="${c.other.lang}">${c.other.label}</a>
+${c.nav[3] ? `    <a class="keep" href="install/">${c.nav[3]}</a>
+` : ''}    <a class="lang" href="${c.other.href}" lang="${c.other.lang}" hreflang="${c.other.lang}">${c.other.label}</a>
   </nav>
 </header>
 
@@ -164,8 +177,9 @@ ${ps.map((p) => `        <p>${p}</p>`).join('\n')}
     <h1>${c.h1}</h1>
     <p class="lead">${c.lead}</p>
     <div class="cta">
-      <a class="btn" href="${REPO}">${c.cta}</a>
-      <span>${c.ctaNote}</span>
+${c.ctaHref ? `      <a class="btn" href="${c.ctaHref}">${c.cta}</a>
+      <a class="btn ghost" href="${REPO}">${c.cta2}</a>` : `      <a class="btn" href="${REPO}">${c.cta}</a>
+      <span>${c.ctaNote}</span>`}
     </div>
     <div class="set"><div id="tv-hero" data-oculo-tv aria-label="${c.heroTv}"></div></div>
     <p class="keys" aria-hidden="true"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd><span class="mouse">${c.keys}</span><span class="touch">${c.touch}</span></p>
@@ -201,8 +215,10 @@ ${c.source.map((p) => `        <p>${p}</p>`).join('\n')}
     </div>
     <div class="part pair" id="install">
       <h2>${c.installH}</h2>
-      <div>
+      <div${c.installLink ? ' class="install-home"' : ''}>
 ${c.install.map((p) => `        <p>${p}</p>`).join('\n')}
+${c.installLink ? `        <p><a class="btn" href="install/">${c.installLink}</a></p>
+        <figure class="qr-card">${qrSvg(INSTALL_URL, 'QR code that opens ' + INSTALL_URL.replace('https://', ''))}<figcaption>${c.installQr}</figcaption></figure>` : ''}
       </div>
     </div>
   </section>
@@ -216,6 +232,168 @@ ${c.install.map((p) => `        <p>${p}</p>`).join('\n')}
 
 <script src="${root}assets/tv.js" defer></script>
 <script src="${root}assets/site.js" defer></script>
+</body>
+</html>
+`;
+}
+
+// The install page (English only for now). Every menu name below was checked on the Google TV 14 emulator;
+// the pictures in assets/install/ are its screenshots, cropped. Step 1 is a drawing: the emulator's Play Store
+// needs a Google account.
+const ui = (t) => `<span class="ui">${t}</span>`;
+const shot = (file, w, h, alt, cap) => `      <figure class="shot">
+        <img src="../assets/install/${file}" width="${w}" height="${h}" alt="${alt}" loading="lazy" decoding="async">
+        <figcaption>${cap}</figcaption>
+      </figure>`;
+
+function installPage() {
+  const c = COPY.en;
+  const t = {
+    title: 'Install Oculo on Google TV and Android TV',
+    description: 'Four steps with the free Downloader app to install Oculo on a Chromecast with Google TV, a Google TV set or any Android TV. After that, Oculo updates itself.',
+  };
+  const code = DOWNLOADER_CODE
+    ? `      <div class="code"><span class="code-label">Type this code</span><strong class="code-value">${DOWNLOADER_CODE}</strong></div>
+      <p class="alt">Or type this address instead:</p>
+      <p>${addr()}</p>`
+    : `      <div class="code empty"><span class="code-label">Downloader code</span><strong class="code-value" aria-hidden="true">• • • • •</strong><span class="code-soon">Coming soon. Until then, type this address, with a capital O in <b>Oculo.apk</b>:</span></div>
+      <p>${addr()}</p>`;
+  const meta = `<link rel="canonical" href="${INSTALL_URL}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${t.title}">
+<meta property="og:description" content="${t.description}">
+<meta property="og:url" content="${INSTALL_URL}">
+<meta property="og:image" content="${SITE}assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+`;
+  return `${head({ ...c, ...t }, 'en', '../', meta, false)}
+<body class="inst">
+<div class="room" aria-hidden="true"></div>
+<a class="skip" href="#main">${c.skip}</a>
+<header class="wrap head">
+  <a class="logo" href="../" aria-label="${c.home}">${logo}</a>
+  <nav aria-label="${c.navLabel}">
+    <a href="../#tour">${c.nav[0]}</a>
+    <a href="../#privacy">${c.nav[1]}</a>
+    <a href="../#source">${c.nav[2]}</a>
+    <a class="keep" href="./" aria-current="page">${c.nav[3]}</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="wrap hero inst-hero">
+    <div>
+      <h1>Install Oculo</h1>
+      <p class="lead">Four steps on your Google TV or Android TV, about five minutes. Keep this page open on your phone and follow along with the remote.</p>
+      <p class="need">You need the TV’s remote and an internet connection. Oculo is free, and so is everything below.</p>
+    </div>
+    <figure class="qr-card">${qrSvg(INSTALL_URL, 'QR code that opens ' + INSTALL_URL.replace('https://', ''))}<figcaption>On a computer? Scan this with your phone to have the steps in your hand.</figcaption></figure>
+  </section>
+
+  <ol class="wrap isteps">
+    <li class="istep" id="step-1">
+      <div class="itext">
+        <h2><span class="num" aria-hidden="true">1</span>Get Downloader</h2>
+        <p>On the TV’s home screen, go to ${ui('Search')} and type <b>Downloader</b>. Pick <b>Downloader</b> by <b>AFTVnews</b> and choose ${ui('Install')}. It is free.</p>
+        <p class="aside">Oculo is not on Google Play. Downloader is a well-known app that brings it to the TV.</p>
+      </div>
+      <figure class="shot illo">
+        <div class="illo-tv" aria-hidden="true">
+          <div class="illo-search"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Downloader</div>
+          <div class="illo-app"><span class="illo-icon"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 4v10m-4.5-4.5L12 14l4.5-4.5M6 19h12" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Downloader</b><small>AFTVnews</small></span><span class="illo-btn">Install</span></div>
+        </div>
+        <figcaption>Drawing: look for this name and the orange icon. Your TV’s screen looks different.</figcaption>
+      </figure>
+    </li>
+
+    <li class="istep" id="step-2">
+      <div class="itext">
+        <h2><span class="num" aria-hidden="true">2</span>Turn on developer options</h2>
+        <p>Open ${ui('Settings')} (the gear at the top right of the home screen), then ${ui('System')} › ${ui('About')}.</p>
+        <p>Scroll down to ${ui('Android TV OS build')} and press the center button of the remote <b>7 times</b>, until the TV says <q>You are now a developer!</q></p>
+        <p class="aside">This only unlocks the setting used in step 4. Nothing else to change.</p>
+      </div>
+      <div class="shots">
+${shot('system-about.webp', 860, 460, 'Google TV settings, System screen, with About selected.', 'Settings › System › About')}
+${shot('build-toast.webp', 1120, 320, 'About screen: Android TV OS build is selected and a message says: You are now a developer!', 'Seven presses on Android TV OS build.')}
+      </div>
+    </li>
+
+    <li class="istep" id="step-3">
+      <div class="itext">
+        <h2><span class="num" aria-hidden="true">3</span>Type the code in Downloader</h2>
+        <p>Open Downloader. It shows a web page, sometimes with a privacy notice: close the notice, then select the box at the top, <q>Click here to enter a URL, Short Code, or Search Term…</q></p>
+${code}
+        <p>Choose ${ui('Load')}. The download takes a few seconds.</p>
+      </div>
+${shot('downloader-address.webp', 1200, 402, 'Downloader’s entry box with the Oculo address typed in, and the Clear, Cancel and Load buttons.', DOWNLOADER_CODE ? 'The code or the address both work here.' : 'The address typed in Downloader.')}
+    </li>
+
+    <li class="istep" id="step-4">
+      <div class="itext">
+        <h2><span class="num" aria-hidden="true">4</span>Allow Downloader, then install</h2>
+        <p>The first time, the TV stops with a message: your TV <q>isn’t allowed to install unknown apps from this source</q>. Choose ${ui('Settings')}.</p>
+        <p>On ${ui('Install unknown apps')}, select ${ui('Downloader')}: it changes to <b>Allowed</b>.</p>
+        <p>Android then asks <q>Do you want to install this app?</q> Choose ${ui('Install')}, then ${ui('Open')}.</p>
+        <p class="aside">Back in Downloader instead? Choose ${ui('Install')} in its Status window.</p>
+      </div>
+      <div class="shots">
+${shot('not-allowed.webp', 992, 427, 'Message from Downloader: For your security, your TV currently isn’t allowed to install unknown apps from this source. You can change this in Settings. Buttons: Settings, Cancel.', 'The message: choose Settings.')}
+${shot('unknown-sources.webp', 760, 600, 'Install unknown apps screen, with Downloader marked Not allowed and its switch off.', 'Select Downloader to turn it on.')}
+${shot('install-prompt.webp', 992, 415, 'Android’s prompt for Oculo: Do you want to install this app? Buttons: Install, Cancel.', 'Install, then Open.')}
+      </div>
+    </li>
+  </ol>
+
+  <section class="wrap done" id="update">
+    <div class="itext">
+      <h2>That’s it. Oculo updates itself.</h2>
+      <p>When a new version comes out, an ${ui('Update')} section appears at the top of Oculo’s left rail. Choose it, then ${ui('Install update')}. The first time, Android asks to allow Oculo to install apps: turn on ${ui('Oculo')}, as you did for Downloader.</p>
+      <p>Oculo no longer needs Downloader. Keep it or uninstall it, as you like.</p>
+    </div>
+    <figure class="shot">
+      <img src="../assets/tv-poster.webp" width="1128" height="636" alt="Oculo’s home screen: the left rail, a search bar and rows of videos." loading="lazy" decoding="async">
+      <figcaption>Oculo’s home screen, drawn for this site (the videos are invented).</figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap more" aria-label="More help">
+    <details>
+      <summary>Other Android TV (not Google TV)</summary>
+      <p>Sony, Philips and other TVs with the older Android TV home, NVIDIA Shield, Xiaomi Mi Box and other boxes: skip step 2. Install Downloader from the Play Store, then do steps 3 and 4.</p>
+      <p>If the TV does not offer ${ui('Settings')} at step 4, look in Settings for ${ui('Unknown sources')} or ${ui('Install unknown apps')}, often under ${ui('Device Preferences')} › ${ui('Security &amp; restrictions')}, and turn on Downloader. Names vary between brands.</p>
+      <p>Amazon Fire TV with Fire OS: Downloader is in the Amazon Appstore, and the switch is in ${ui('Settings')} › ${ui('My Fire TV')} › ${ui('Developer options')} › ${ui('Install unknown apps')}.</p>
+    </details>
+    <details>
+      <summary>Other ways to install</summary>
+      <p>With a USB stick: download the APK on a computer from ${a(REPO + '/releases/latest', 'GitHub Releases')}, copy it to the stick and open it with a file manager on the TV.</p>
+      <p>With ADB from a computer: <code>adb install</code> followed by the APK. Details in the ${a(REPO + '#installation', 'installation notes')}.</p>
+    </details>
+    <details>
+      <summary>It doesn’t install?</summary>
+      <ul>
+        <li>Free some space (${ui('Settings')} › ${ui('System')} › ${ui('Storage')}), then try again.</li>
+        <li>Install to the TV’s internal storage, not to a USB drive or an SD card.</li>
+        <li>Download it again: in Downloader’s Status window choose ${ui('Delete')}, then type the address again and choose ${ui('Load')}.</li>
+        <li>Google Play Protect may warn that it does not know the app, since Oculo is not on Google Play. If it does, choose ${ui('More details')}, then ${ui('Install anyway')}.</li>
+        <li>Another Oculo is already there (one you built yourself, for example)? Uninstall it first.</li>
+        <li>On Android 5, the current Downloader does not install (it needs Android 6). Use a USB stick or ADB instead.</li>
+        <li>Updates never show? If you use a DNS filter, allow <code>github.com</code> and <code>release-assets.githubusercontent.com</code>.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>What it runs on</summary>
+      <p>Android TV and Google TV, Android 5 and up: TVs from Sony, TCL, Hisense, Philips and others, Chromecast with Google TV, Google TV Streamer, NVIDIA Shield, Android TV boxes, and Fire TV devices with Fire OS.</p>
+      <p>Not on phones or tablets, and not on TVs that don’t run Android: Fire TV with Vega OS, Samsung (Tizen), LG (webOS), Roku, Apple TV. ${a(REPO + '/blob/oculo/docs/DEVICE-SUPPORT.md', 'Device support')} has the details.</p>
+    </details>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <span>${c.foot[0]}</span>
+  <span>${c.foot[1]}</span>
+  <span class="by">${c.by}</span>
+</footer>
 </body>
 </html>
 `;
@@ -239,7 +417,9 @@ function notFound() {
 }
 
 mkdirSync(join(here, 'fr'), { recursive: true });
+mkdirSync(join(here, 'install'), { recursive: true });
 writeFileSync(join(here, 'index.html'), page('en'));
 writeFileSync(join(here, 'fr/index.html'), page('fr'));
+writeFileSync(join(here, 'install/index.html'), installPage());
 writeFileSync(join(here, '404.html'), notFound());
-console.log('Built index.html, fr/index.html, 404.html');
+console.log('Built index.html, fr/index.html, install/index.html, 404.html');
