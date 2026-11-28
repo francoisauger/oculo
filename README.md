@@ -4,6 +4,8 @@
 
 Oculo is a free, open-source YouTube client for Android TV and Google TV, with a calm interface made for the remote. Its screens are in English and French, and it updates itself from this repository's [GitHub Releases](https://github.com/francoisauger/oculo/releases).
 
+> **New: optional AI search and voice, with your own API key.** Ask in plain words, by voice or typing: *"find me the trailer of the latest film of the lead actor of Indiana Jones"* gives the trailer of Harrison Ford's latest film. Oculo shows what it understood, and the exact words stay one click away. Gemini today; Anthropic and OpenAI planned. Without a key, nothing changes.
+
 ![Oculo Home: left rail, search bar, Recommended row](images/oculo/home.jpg)
 
 [Installation](#installation) · [Updates](#updates) · [Device support](docs/DEVICE-SUPPORT.md) · [Features](#features) · [Building](#building) · [Credits](#credits) · [License](#license)
@@ -12,15 +14,18 @@ Oculo is a free, open-source YouTube client for Android TV and Google TV, with a
 
 | | |
 |:---:|:---:|
-| ![Pause screen: title, channel, time left and end time over the frozen frame](images/oculo/pause-screen.jpg) | ![Seek bar split into chapters, with SponsorBlock segments](images/oculo/player-chapters.jpg) |
-| Pause screen | Chapters and SponsorBlock segments on the seek bar |
-| ![Settings, Playback category](images/oculo/settings.jpg) | ![Settings in French, Home and display category](images/oculo/settings-fr.jpg) |
-| Settings | Settings, in French |
+| ![Smart search: "Search: Harrison Ford — Captain America: Brave New World, official trailer", with a "Search the exact words" button](images/oculo/smart-search.jpg) | ![AI key: a QR code and a one-time code to send your key from a phone](images/oculo/ai-key.jpg) |
+| Smart search: what was understood, and the exact words one click away | AI key, sent from your phone with a QR code |
+| ![Shorts section: a grid of vertical Shorts cards](images/oculo/shorts.jpg) | ![Seek bar split into chapters, with SponsorBlock segments](images/oculo/player-chapters.jpg) |
+| Shorts | Chapters and SponsorBlock segments on the seek bar |
+| ![Settings, Playback category](images/oculo/settings.jpg) | |
+| Settings | |
 
-Screenshots taken on the Android TV emulator, signed out.
+Screenshots taken on the Android TV emulator, signed out. The smart search shot was made against a local stand-in for the AI service (no real call).
 
 ## Features
 
+- **AI search and voice (optional, your own key):** add an API key from your phone (Settings › System › AI key: scan a QR code, paste the key; it is kept encrypted on the TV and only its last 4 characters are ever shown). Requests in plain words are turned into the right YouTube search, with web search so "latest" means today's; Oculo shows what it understood and offers the exact words. Voice searches are heard by the AI too, with Android's recognizer taking over if the service does not answer. Calls are billed to your own account (Gemini's free tier is usually enough). Gemini today; Anthropic and OpenAI planned.
 - **Look:** new logo and colors (teal, with an apricot accent for live, new and SponsorBlock signals), a left rail and top bar in the style of Google TV, focused cards with a pulsing ring and a background glow that takes the thumbnail's color, revised typography, redesigned search, sign-in (QR code generated on the device), empty and error screens.
 - **Settings:** one screen with seven categories (Playback, Audio & Subtitles, Home & Display, Account & History, SponsorBlock & Filters, Remote & Devices, System), a simple mode by default and an advanced mode with everything else; dead and duplicated settings removed. The full original settings screens stay reachable under Advanced › Classic settings.
 - **Panels:** every menu and drawer (video menu, player settings, comments, video info, accounts…) uses the same card at the right of the screen.
@@ -29,6 +34,7 @@ Screenshots taken on the Android TV emulator, signed out.
 - **Pause screen:** a few seconds after pausing, the title, channel, time left and end time over the frozen frame (can be turned off).
 - **Sleep timer:** in the player's panel: 15, 30, 45, 60 or 90 minutes, or end of the video, with a « Still watching? » notice before pausing.
 - **Screensaver:** after 5 minutes without a key press, a clock, the date and thumbnails already in the app's cache (no extra requests), moving slowly against burn-in.
+- **Shorts:** a Shorts section in the left rail (a grid of vertical cards), Shorts rows in search results and wherever YouTube offers them, played in the regular player, with optional looping (advanced mode); or hide Shorts everywhere or per place (Home, Subscriptions, search, history…) in Settings › SponsorBlock & Filters.
 - **Player:** the seek bar is split into chapters and shows SponsorBlock segments at the same time; the current chapter's name shows by the time; optional Up key for the next chapter (advanced mode); original audio track by default instead of « voice boost » mixes.
 - **Watch later:** first item of a video's long-press menu, with a confirmation.
 - **Less background work:** no Android TV home-screen channels service (it ran every 15 minutes even with the app closed); no Firebase or Crashlytics.
@@ -78,7 +84,7 @@ Android TV and Google TV devices with Android 5.0 or later. Not for phones, and 
 
 **Casting from a phone.** Oculo does not appear by itself in the phone's cast list: link the phone once. On the TV, Settings › Remote & Devices › _Link a phone_ shows a code; in the YouTube app on the phone, go to Settings › General › Watch on TV › _Link with TV code_ and enter it. Oculo must be open on the TV before you cast.
 
-**Voice search.** The microphone button next to the search bar uses the TV's own voice input. Oculo does not replace the system's global voice search.
+**Voice search.** The microphone button next to the search bar uses the TV's own voice input, or, if you added an AI key and chose it in Settings › System › Voice recognition, the AI service (Gemini). Oculo does not replace the system's global voice search.
 
 **SponsorBlock.** Optional [SponsorBlock](https://sponsor.ajay.app/) support skips segments flagged by its community (sponsors, intros, reminders…); choose categories in Settings › SponsorBlock & Filters. Oculo only reads the database, it never submits or votes. Segments are missing when nobody has submitted them yet.
 

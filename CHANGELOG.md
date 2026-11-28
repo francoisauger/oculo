@@ -4,6 +4,13 @@ Shown by the in-app updater (« Update available » panel) and used as the GitHu
 `scripts/publish-release.sh`. One section per version, `## MAJOR.MINOR.PATCH`, then short user-facing bullets
 (`- `), in French. Newest first. Everything outside the bullets (this paragraph, sub-headings) is ignored.
 
+## 0.15.0
+
+- Clé d'IA (facultatif) : ajoute ta propre clé Gemini depuis ton téléphone (Réglages › Système › Clé d'IA, code QR), gardée chiffrée sur la télé. Les appels sont facturés à ton compte Google ; l'offre gratuite suffit d'habitude. Gemini aujourd'hui ; Anthropic et OpenAI sont prévus.
+- Recherche intelligente : demande en phrases, comme « trouve-moi la bande-annonce du dernier film de l'acteur principal d'Indiana Jones ». Oculo affiche ce qu'il a compris, et « Chercher les mots exacts » reste à un clic.
+- Recherche vocale par Gemini avec une clé : plus précise ; si Gemini ne répond pas, la reconnaissance d'Android prend le relais.
+- Sans clé, rien ne change.
+
 ## 0.14.2
 
 - Mise à jour dans l'app : l'écran final « App installed. » affiche maintenant « Oculo » au lieu d'un long nom technique.
