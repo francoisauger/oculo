@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barre du lecteur</title>
+<style>
+:root{
+  --bg:#0a0c0d; --s1:#121415; --s2:#181b1c; --s3:#202425; --line:#2a2f31; --line2:#363c3e;
+  --tx:#F1F1F1; --tx2:#AAAAAA; --tx3:#7d8588;
+  --teal:#22D3C8; --teal-mid:#0B7F7D; --teal-deep:#0F4A52; --played:#0FA3A0; --active:#12B3AC;
+  --abr:#FFA25C; --abr-l:#FFC896; --abr-d:#B0541A; --abr-ink:#3A1A06;
+  --chip:rgba(34,211,200,.14); --chip-tx:#7BE9E2; --warn:rgba(255,162,92,.16); --warn-tx:#FFC896;
+  --glow:rgba(50,230,220,.13);
+  --cond:"Roboto Condensed","Avenir Next Condensed","Arial Narrow","Roboto",system-ui,sans-serif;
+  --sans:"Roboto",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#f4f6f6; --s1:#ffffff; --s2:#eef1f1; --s3:#e4e9e9; --line:#d9dfdf; --line2:#c9d1d1;
+    --tx:#121515; --tx2:#4c5557; --tx3:#6f797b; --teal:#0B7F7D;
+    --chip:rgba(11,127,125,.12); --chip-tx:#0B6664; --warn:rgba(176,84,26,.12); --warn-tx:#8a3f10;
+    --glow:rgba(11,127,125,.10); color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#f4f6f6; --s1:#ffffff; --s2:#eef1f1; --s3:#e4e9e9; --line:#d9dfdf; --line2:#c9d1d1;
+  --tx:#121515; --tx2:#4c5557; --tx3:#6f797b; --teal:#0B7F7D;
+  --chip:rgba(11,127,125,.12); --chip-tx:#0B6664; --warn:rgba(176,84,26,.12); --warn-tx:#8a3f10;
+  --glow:rgba(11,127,125,.10); color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 var(--sans);
+  background-image:radial-gradient(1200px 700px at 85% -10%,var(--glow),transparent 60%);background-repeat:no-repeat}
+a{color:var(--teal)}
+h1,h2,h3{font-family:var(--cond);font-weight:500;line-height:1.15;margin:0}
+h1{font-size:40px;font-weight:700}
+h2{font-size:30px;margin:0 0 6px}
+h3{font-size:21px;margin:22px 0 8px}
+p{margin:0 0 10px;max-width:78ch}
+ul,ol{margin:0 0 10px;padding-left:22px;max-width:78ch}
+li{margin:3px 0}
+code{font:12.5px/1.4 ui-monospace,Menlo,monospace;background:var(--s3);padding:1px 5px;border-radius:5px}
+.wrap{max-width:1280px;margin:0 auto;padding:36px 16px 80px}
+@media (min-width:700px){.wrap{padding:40px 24px 80px}}
+header.top{display:flex;gap:16px;align-items:center}
+.logo{flex:none;width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#2FE3F0,#22D3C8 55%,#78F5BE);box-shadow:0 0 30px rgba(34,211,200,.35)}
+.sub{color:var(--tx2);font-size:16px;margin:4px 0 22px}
+section{margin:46px 0}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}}
+.reco{border-color:rgba(34,211,200,.45);box-shadow:0 0 0 1px rgba(34,211,200,.15) inset}
+.reco b.k{color:var(--teal)}
+.dec li{margin:8px 0}
+.dec .opts{display:block;color:var(--tx2);font-size:14.5px}
+.tag{display:inline-block;font:500 12px/1 var(--sans);padding:5px 8px;border-radius:999px;white-space:nowrap;vertical-align:2px}
+.t-ok{background:var(--chip);color:var(--chip-tx)}
+.t-warn{background:var(--warn);color:var(--warn-tx)}
+.t-off{background:var(--s3);color:var(--tx2)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+@media (max-width:700px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font:700 32px/1 var(--cond)}
+.kpi span{color:var(--tx2);font-size:14px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;margin:10px 0}
+table{border-collapse:collapse;width:100%;min-width:860px;font-size:14px}
+th{background:var(--s2);text-align:left;font:500 13px var(--sans);color:var(--tx2);padding:9px 10px;white-space:nowrap;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.n{color:var(--tx3);width:28px}
+td.nm{font-family:var(--cond);font-size:16px;white-space:nowrap}
+td.nm svg{vertical-align:-5px;margin-right:6px;color:var(--tx)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0 6px;align-items:start}
+@media (max-width:900px){.pair{grid-template-columns:1fr}}
+.shot{background:#000;border-radius:12px;overflow:hidden;border:1px solid var(--line);position:relative}
+.shot .cap{position:absolute;left:10px;top:9px;z-index:30;font:500 13px var(--sans);background:rgba(0,0,0,.7);padding:4px 10px;border-radius:999px;color:#e6e6e6}
+.shot .cap.after{background:rgba(34,211,200,.9);color:#06302d}
+.stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden}
+.note{color:var(--tx2);font-size:14.5px;margin:6px 0 20px;max-width:none}
+.legend{columns:2;column-gap:28px;font-size:14.5px;padding-left:0;list-style:none;max-width:none}
+@media (max-width:700px){.legend{columns:1}}
+.legend li{break-inside:avoid;display:flex;gap:8px;align-items:flex-start}
+.legend .nb{flex:none;width:22px;height:22px;border-radius:50%;background:var(--abr);color:var(--abr-ink);font:700 12px/22px var(--sans);text-align:center;margin-top:1px}
+.legend .gone{color:var(--tx3);text-decoration:line-through}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:10px 0}
+.key{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14.5px}
+.key b{font-family:var(--cond);font-size:17px;display:block}
+.opt-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.cost{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.cost .card h3{margin-top:0}
+.sw-demo{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.sw-demo span{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--tx2)}
+.dot1{width:40px;height:40px;border-radius:50%;background:#F1F1F1;display:inline-flex;align-items:center;justify-content:center;color:#0F0F0F}
+.dot2{width:40px;height:40px;border-radius:50%;background:#0F4A52;box-shadow:0 0 0 3px #22D3C8;display:inline-flex;align-items:center;justify-content:center;color:#fff}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.toc a{background:var(--s2);border:1px solid var(--line2);border-radius:999px;padding:5px 12px;font-size:14px;color:var(--tx);text-decoration:none}
+
+/* ---------- TV (1920 x 1080 logic, scaled by script) ---------- */
+.tv{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:#000;overflow:hidden;font-family:var(--sans);color:#F1F1F1}
+.tv *{position:absolute}
+.tv .ic{position:static;display:block;color:inherit}
+.tv em,.tv br{position:static}
+.vid{inset:0;background:linear-gradient(160deg,#1d2c35 0%,#121a20 45%,#0b0f12 100%)}
+.vid i{border-radius:50%;filter:blur(40px)}
+.vid .b1{left:980px;top:60px;width:820px;height:640px;background:radial-gradient(closest-side,rgba(74,132,150,.75),rgba(74,132,150,0))}
+.vid .b2{left:120px;top:140px;width:760px;height:560px;background:radial-gradient(closest-side,rgba(98,78,124,.6),rgba(98,78,124,0))}
+.vid .b3{left:640px;top:420px;width:620px;height:420px;background:radial-gradient(closest-side,rgba(176,120,80,.35),rgba(176,120,80,0))}
+.scrimB{inset:0;background:linear-gradient(to top,rgba(0,0,0,.88) 0,rgba(0,0,0,.62) 30%,rgba(0,0,0,0) 62%)}
+.ttl{left:96px;font:400 56px/1.1 var(--cond);color:#F1F1F1;white-space:nowrap;letter-spacing:.2px}
+.meta{left:96px;font:400 28px/1 var(--sans);color:#C9C9C9;white-space:nowrap}
+.time{font:400 26px/1 var(--sans);color:#F1F1F1;white-space:nowrap}
+.time em{font-style:normal;color:#AAAAAA}
+/* seek bar */
+.sb .pc{top:0;height:100%;background:rgba(255,255,255,.25);border-radius:999px;overflow:hidden}
+.sb .pc b{top:0;height:100%;left:0}
+.sb .bf{background:#E0E6E5;opacity:.55}
+.sb .pl{background:#0FA3A0}
+.sb .sg.s{background:#FFA25C}
+.sb .sg.g{background:#9a9a9a}
+.sb .knob{top:50%;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;background:#F1F1F1;box-shadow:0 0 0 4px rgba(0,0,0,.35)}
+/* buttons */
+.cb{border-radius:50%;display:flex;align-items:center;justify-content:center;color:#F1F1F1}
+.cb.on{color:#12B3AC}
+.cb.solo{background:rgba(255,255,255,.14)}
+.cb.f{background:#F1F1F1;color:#0F0F0F}
+.cb.f.on{color:#0B7F7D}
+.cb .lab{position:absolute;top:calc(100% + 14px);left:50%;transform:translateX(-50%);font:500 24px/1 var(--sans);color:#F1F1F1;white-space:nowrap}
+.pg{background:rgba(255,255,255,.14);border-radius:999px}
+.tp{border-radius:999px;background:rgba(255,255,255,.14);font:500 28px/80px var(--cond);text-align:center;color:#F1F1F1;white-space:nowrap}
+.tp.f{background:#F1F1F1;color:#0F0F0F}
+.av{border-radius:50%;background:radial-gradient(circle at 35% 30%,#9fe9e2 0,#2aa59d 40%,#0F4A52 100%);display:flex;align-items:center;justify-content:center;font:700 30px/1 var(--cond);color:#06302d}
+.av.f{box-shadow:0 0 0 6px #000,0 0 0 11px #F1F1F1}
+.sug{height:240px;width:552px;border-radius:24px;background:linear-gradient(135deg,#2b3b44,#1a2228)}
+.sugt{font:400 30px/1 var(--cond);color:#F1F1F1}
+.oldcb{width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#F1F1F1}
+.oldcb.f{background:#0F4A52;box-shadow:0 0 0 6px #22D3C8 inset}
+.oldcb.on{color:#12B3AC}
+.badge{width:40px;height:40px;border-radius:50%;background:#FFA25C;color:#3A1A06;font:700 22px/40px var(--sans);text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.6);z-index:20}
+.tip{background:rgba(80,80,80,.85);border-radius:999px;font:400 28px/1 var(--sans);padding:16px 30px;color:#F1F1F1;white-space:nowrap}
+.yt-blk{background:rgba(255,255,255,.16);border-radius:10px}
+.yt-lbl{font:500 22px/1 var(--sans);color:#d8d8d8;background:rgba(0,0,0,.6);padding:6px 12px;border-radius:8px;white-space:nowrap;z-index:20}
+.tv .pnl{z-index:10;right:48px;top:48px;width:656px;height:984px;border-radius:30px;overflow:hidden;
+  background:radial-gradient(700px 520px at 92% -8%,rgba(50,230,220,.10),rgba(50,230,220,0) 70%),#0E1011;
+  box-shadow:0 0 0 1px rgba(255,255,255,.075) inset,0 24px 80px rgba(0,0,0,.6)}
+.pnl .in{position:relative;padding:42px 40px 0}
+.pnl .in *{position:relative}
+.pnl .lb{font:400 21px/1.2 var(--sans);color:#9A9A9A}
+.pnl h5{margin:10px 0 0;font:400 38px/1.18 var(--cond);color:#F1F1F1}
+.pnl .ds{margin-top:10px;font:400 21px/1.3 var(--sans);color:#9A9A9A}
+.pnl .rows{margin:22px -27px 0;padding:0}
+.pnl .r{display:flex;align-items:center;gap:20px;min-height:82px;padding:0 26px;border-radius:16px;font:400 29px/1.2 var(--cond);color:#F1F1F1}
+.pnl .r .ic{flex:none;color:#cfcfcf}
+.pnl .r .v{margin-left:auto;font:400 25px/1.2 var(--sans);color:#B9B9B9;white-space:nowrap}
+.pnl .r.f{background:#F1F1F1;color:#0F0F0F}
+.pnl .r.f .v,.pnl .r.f .ic{color:#3a3a3a}
+.pnl .hdg{display:flex;align-items:center;gap:14px;font:400 21px/1 var(--sans);color:#8a8a8a;padding:26px 0 12px}
+.pnl .hdg:after{content:"";flex:1;height:1px;background:rgba(255,255,255,.1)}
+.pnl .r.dim{color:#7d7d7d}
+/* settings screen */
+.rail-i{left:100px;color:#BDBDBD}
+.rail-i.cur{color:#22D3C8}
+.cat{left:188px;width:548px;height:92px;border-radius:18px;padding:0}
+.cat .ic{position:absolute;left:24px;top:28px;color:#e6e6e6}
+.cat .cn{position:absolute;left:86px;top:12px;font:400 30px/1.2 var(--cond);color:#F1F1F1;white-space:nowrap}
+.cat .cs{position:absolute;left:86px;top:52px;font:400 20px/1.2 var(--sans);color:#9A9A9A;white-space:nowrap}
+.cat.sel{background:rgba(255,255,255,.09)}
+.pane{left:784px;top:280px;width:1072px;height:760px;border-radius:30px;overflow:hidden;background:radial-gradient(800px 500px at 95% -10%,rgba(50,230,220,.10),rgba(50,230,220,0) 70%),#0C1112;box-shadow:0 0 0 1px rgba(255,255,255,.075) inset}
+.pane .in{position:relative;padding:34px 40px}
+.pane .in *{position:relative}
+.pane .bc{font:400 21px/1.2 var(--sans);color:#9A9A9A}
+.pane h6{margin:8px 0 0;font:400 40px/1.15 var(--cond);color:#F1F1F1}
+.pane .sm{margin-top:8px;font:400 22px/1.35 var(--sans);color:#9A9A9A}
+.prev{margin-top:20px;height:96px;border-radius:18px;background:rgba(0,0,0,.45);box-shadow:0 0 0 1px rgba(255,255,255,.06) inset;display:flex;align-items:center;justify-content:space-between;padding:0 22px}
+.prev .g{display:flex;align-items:center;gap:6px}
+.prev .g.pl{background:rgba(255,255,255,.14);border-radius:999px;padding:0 6px;height:52px}
+.prev .d{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#e8e8e8}
+.prev .d.hot{background:#F1F1F1;color:#0F0F0F}
+.prev .t{height:46px;border-radius:999px;background:rgba(255,255,255,.14);font:500 19px/46px var(--cond);padding:0 16px;color:#e8e8e8}
+.prev .t.hot{background:#F1F1F1;color:#0F0F0F}
+.prev .a{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9fe9e2 0,#2aa59d 40%,#0F4A52 100%)}
+.pane .hdg{display:flex;align-items:center;gap:14px;font:500 21px/1 var(--sans);color:#9A9A9A;padding:24px 0 10px}
+.pane .hdg:after{content:"";flex:1;height:1px;background:rgba(255,255,255,.1)}
+.pane .hdg b{color:#F1F1F1;font-weight:500}
+.pane .r{display:flex;align-items:center;gap:20px;height:70px;padding:0 24px;margin:0 -24px;border-radius:16px;font:400 29px/1.2 var(--cond);color:#F1F1F1}
+.pane .r .ic{flex:none;color:#cfcfcf}
+.pane .r .grp{margin-left:auto;font:400 21px/1 var(--sans);color:#8a8a8a}
+.pane .r .hint{margin-left:auto;font:400 21px/1 var(--sans);color:#3a3a3a}
+.pane .r.f{background:#F1F1F1;color:#0F0F0F}
+.pane .r.f .ic{color:#3a3a3a}
+.pane .r .sw{flex:none;width:64px;height:34px;border-radius:17px;background:#3a3f40}
+.pane .r .sw:after{content:"";position:absolute;left:4px;top:4px;width:26px;height:26px;border-radius:50%;background:#cfcfcf}
+.pane .r .sw.on{background:#22D3C8}
+.pane .r .sw.on:after{left:34px;background:#fff}
+.pane .r.f .sw{background:#bdbdbd}
+.pane .r.f .sw.on{background:#0B7F7D}
+.pane .r .sw.lock{opacity:.45}
+.pane .r .ord{flex:none;color:#7d7d7d;font:400 26px/1 var(--sans);width:18px;text-align:center}
+.pane .r.f .ord{color:#3a3a3a}
+.pane .notice{margin:8px 0 4px;display:flex;align-items:center;gap:14px;background:#151a1b;border-radius:14px;padding:14px 18px;font:400 22px/1.3 var(--sans);color:#F1F1F1;box-shadow:inset 6px 0 0 #FFA25C}
+.pane .reset{display:inline-block;margin-top:14px;height:60px;border-radius:999px;padding:0 28px;font:500 25px/60px var(--cond);background:rgba(255,255,255,.12);color:#F1F1F1}
+.fadeB{left:0;right:0;bottom:0;height:120px;background:linear-gradient(to top,#0C1112,rgba(12,17,18,0));z-index:5}
+.fadeT{left:0;right:0;top:0;height:90px;background:linear-gradient(to bottom,#0C1112,rgba(12,17,18,0));z-index:5}
+</style>
+</head>
+<body>
+<!-- Icons: 24-unit grid, 2-unit round stroke (Material-like). Transport icons are filled. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1" fill="currentColor"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><rect x="5" y="5" width="2.6" height="14" rx="1" fill="currentColor"/><path d="M19 5.5v13L9 12z" fill="currentColor"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><rect x="16.4" y="5" width="2.6" height="14" rx="1" fill="currentColor"/><path d="M5 5.5v13L15 12z" fill="currentColor"/></symbol>
+<symbol id="i-repeat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l3 3-3 3"/><path d="M4 11V9.5A3.5 3.5 0 0 1 7.5 6H20"/><path d="M7 21l-3-3 3-3"/><path d="M20 13v1.5a3.5 3.5 0 0 1-3.5 3.5H4"/></g></symbol>
+<symbol id="i-speed" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4.6 18.5a9 9 0 1 1 14.8 0"/><path d="M12 14.5l4.2-5.2"/><circle cx="12" cy="14.5" r="1.2" fill="currentColor"/></g></symbol>
+<symbol id="i-pip" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="12" y="11" width="6" height="5" rx="1" fill="currentColor"/></symbol>
+<symbol id="i-screenoff" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16v4M3.5 3.5l17 17"/></g></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5.5h16v10.5H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></g></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></g></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="6.6"/><circle cx="12" cy="12" r="2.4"/><path d="M12 2.6v2.8M12 18.6v2.8M2.6 12h2.8M18.6 12h2.8M5.4 5.4l2 2M16.6 16.6l2 2M5.4 18.6l2-2M16.6 7.4l2-2"/></g></symbol>
+<symbol id="i-hq" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><text x="12" y="15.3" text-anchor="middle" font-family="Roboto,Arial,sans-serif" font-weight="700" font-size="7.6" fill="currentColor">HQ</text></symbol>
+<symbol id="i-like" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 10.5V20H4v-9.5z"/><path d="M7 10.5l3.6-6.4a1.9 1.9 0 0 1 3.4 1.5l-.9 3.9h5.4a2 2 0 0 1 2 2.4l-1.3 6.4a2.2 2.2 0 0 1-2.2 1.7H7"/></g></symbol>
+<symbol id="i-likef" viewBox="0 0 24 24"><path d="M4 10.5h3V20H4z" fill="currentColor"/><path d="M8.5 10.5l3.4-6a1.9 1.9 0 0 1 3.4 1.5l-.9 3.9h4.1a2 2 0 0 1 2 2.4l-1.3 6.4a2.2 2.2 0 0 1-2.2 1.7H8.5z" fill="currentColor"/></symbol>
+<symbol id="i-dislike" viewBox="0 0 24 24"><g transform="rotate(180 12 12)"><use href="#i-like"/></g></symbol>
+<symbol id="i-cc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.6 10.2a2.4 2.4 0 1 0 0 3.6M16.8 10.2a2.4 2.4 0 1 0 0 3.6"/></g></symbol>
+<symbol id="i-pladd" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6.5h12M4 11.5h12M4 16.5h7M18 13v8M14 17h8"/></g></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-subs" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M5.5 6h13M8 3h8"/></g><path d="M10 12.2v5.6l4.8-2.8z" fill="currentColor"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/></g><circle cx="12" cy="7.6" r="1.3" fill="currentColor"/></symbol>
+<symbol id="i-bug" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7.5" y="7" width="9" height="13" rx="4.5"/><path d="M12 11v9M9.5 4.5l1.5 2.2M14.5 4.5L13 6.7M3.5 12h4M16.5 12h4M4.5 7.5l3 1.8M19.5 7.5l-3 1.8M4.5 17.5l3-1.6M19.5 17.5l-3-1.6"/></g></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="18.5" cy="12" r="2" fill="currentColor"/></symbol>
+<symbol id="i-zoom" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></g></symbol>
+<symbol id="i-queue" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h9M4 18h9"/></g><path d="M16 14v7l5-3.5z" fill="currentColor"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/></g></symbol>
+<symbol id="i-seekint" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4a8 8 0 1 1-8 8"/><path d="M8.5 4H12v3.5"/></g><text x="12.5" y="15.4" text-anchor="middle" font-family="Roboto,Arial,sans-serif" font-weight="700" font-size="7" fill="currentColor">10</text></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.8-3.4 8-8 9-4.6-1-8-4.2-8-9V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 9v6l5-3z" fill="currentColor"/></symbol>
+<symbol id="i-rotate" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4 3.5v4.5h4.5"/></g></symbol>
+<symbol id="i-flip" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3v18" stroke-dasharray="2 2.5"/><path d="M9 7L4 17h5z"/><path d="M15 7l5 10h-5z"/></g></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></g></symbol>
+<symbol id="i-afr" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><text x="12" y="15.2" text-anchor="middle" font-family="Roboto,Arial,sans-serif" font-weight="700" font-size="7.2" fill="currentColor">Hz</text></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A7.8 7.8 0 1 1 9.5 4.5a6.3 6.3 0 0 0 10 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-6.5 8 6.5V20h-5.5v-5h-5v5H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-history" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4 4v4h4M12 8v4.5l3 2"/></g></symbol>
+<symbol id="i-playcirc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor"/></symbol>
+<symbol id="i-sub2" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 14h4M13 14h4M7 11h10"/></g></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.2a6.5 6.5 0 0 1 11 0"/></g></symbol>
+<symbol id="i-remote" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="7.5" y="3" width="9" height="18" rx="4.5"/><circle cx="12" cy="8.5" r="1.8"/></g></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.3" fill="#0C1112"/><circle cx="15" cy="17" r="2.3" fill="#0C1112"/></g></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></g></symbol>
+</defs>
+</svg>
+
+<div class="wrap">
+<header class="top"><div class="logo" aria-hidden="true"></div><div><h1>Barre du lecteur</h1></div></header>
+<p class="sub">Proposition pour simplifier les boutons du lecteur d'Oculo : une seule rangée, sous la barre de progression. Maquette seulement, rien n'est codé.</p>
+
+<!-- ============ 0. Summary ============ -->
+<section id="resume" style="margin-top:20px">
+<div class="grid2">
+  <div class="card reco">
+    <h2>Ma recommandation</h2>
+    <ol>
+      <li><b class="k">Option A « Trois groupes »</b>, inspirée de l'app YouTube : une seule rangée sous la barre, chaîne à gauche, lecture au centre, actions à droite.</li>
+      <li><b class="k">De 18 boutons à 12.</b> Les 6 autres (vitesse, mode de lecture, arrière-plan, écran éteint, recherche, débogage) passent dans le panneau de la roue dentée, en haut de la liste.</li>
+      <li><b class="k">Débogage seulement en mode avancé</b>, et un réglage « Player buttons » simple pour choisir ce qui reste sur la barre (12 au plus).</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h2>Tes décisions</h2>
+    <ol class="dec">
+      <li>Quelle option ? <span class="opts">A (trois groupes, recommandée) · B (essentiel, aligné à gauche) · C (minimal, 5 boutons)</span></li>
+      <li>Quand la barre apparaît, le focus est… <span class="opts">a) sur la barre de progression, comme aujourd'hui (gauche/droite avance tout de suite) · b) sur Lecture/Pause, comme YouTube</span></li>
+      <li>Le bouton qui a le focus devient… <span class="opts">a) un disque blanc, icône foncée (comme les réglages d'Oculo et YouTube) · b) le disque sarcelle avec anneau turquoise d'aujourd'hui</span></li>
+      <li>Le bouton de débogage seulement en mode avancé ? <span class="opts">oui / non</span></li>
+      <li>Barre configurable : <span class="opts">a) afficher/masquer seulement (peu coûteux) · b) afficher/masquer + ordre dans chaque groupe · c) pas maintenant</span></li>
+      <li>Le réglage « Player buttons » visible en mode simple (Lecture), et plus seulement en avancé ? <span class="opts">oui / non</span></li>
+    </ol>
+  </div>
+</div>
+<nav class="toc" aria-label="Sections">
+  <a href="#aujourdhui">1. Aujourd'hui</a><a href="#options">2. Une seule rangée</a><a href="#modes">3. Normal et avancé</a><a href="#config">4. Barre configurable</a><a href="#cout">5. Facile ou coûteux</a>
+</nav>
+</section>
+
+<!-- ============ 1. Today ============ -->
+<section id="aujourdhui">
+<h2>1. Aujourd'hui</h2>
+<p>Oculo montre <b>18 boutons sur deux rangées</b> : 9 au-dessus de la barre de progression, 9 en dessous. L'app YouTube n'a qu'une rangée, sous la barre.</p>
+<div class="kpis">
+  <div class="kpi"><b>18</b><span>boutons affichés par défaut</span></div>
+  <div class="kpi"><b>2</b><span>rangées (dessus et dessous la barre)</span></div>
+  <div class="kpi"><b>27</b><span>boutons possibles en tout (9 masqués)</span></div>
+  <div class="kpi"><b>12</b><span>maximum par rangée dans le code</span></div>
+</div>
+<div class="pair">
+  <div class="shot"><span class="cap">Oculo 0.15 aujourd'hui (redessiné)</span><div class="stage"><div class="tv" id="tv-today"></div></div></div>
+  <div class="shot"><span class="cap">App YouTube aujourd'hui (schéma)</span><div class="stage"><div class="tv" id="tv-yt"></div></div></div>
+</div>
+<p class="note">Redessiné fidèlement d'après la capture 1080p d'Oculo (<a href="0.14.0/built/09-seek-bar-chapters-and-sponsorblock.png">voir la vraie capture</a>), sur une image neutre. Le schéma YouTube reprend seulement la disposition, sans image ni marque.</p>
+<ul class="legend" id="legend-today"></ul>
+
+<h3>Ce que la télécommande fait déjà, sans bouton</h3>
+<div class="keys">
+  <div class="key"><b>OK (barre cachée)</b>Montre la barre, focus sur la barre de progression. Réglable : pause seulement, les deux, ou vitesse.</div>
+  <div class="key"><b>OK (sur la barre)</b>Lecture / pause. Le bouton Lecture/Pause fait donc double emploi.</div>
+  <div class="key"><b>Gauche / droite</b>Recule / avance, avec l'aperçu en vignette et le nom du chapitre.</div>
+  <div class="key"><b>Bas</b>Vers les boutons, puis les rangées de suggestions (Chapters…).</div>
+  <div class="key"><b>Touches ⏯ ⏮ ⏭</b>Lecture/pause, vidéo précédente, vidéo suivante (si la télécommande les a).</div>
+  <div class="key"><b>Options avancées</b>Haut = chapitre suivant ; gauche/droite = vidéo suivante ; chiffres = sauter à 10 %, 20 %…</div>
+  <div class="key"><b>Appui long</b>Sur Sous-titres, Mode de lecture, Écran éteint, Chaîne : ouvre les choix du bouton.</div>
+  <div class="key"><b>Panneau HQ</b>Contient déjà formats vidéo et audio, zoom, minuterie de sommeil, et « More settings ».</div>
+</div>
+
+<h3>Ce que je garde de YouTube, et ce que je change</h3>
+<div class="grid2">
+  <div class="card"><b>Gardé</b>
+    <ul>
+      <li>Une seule rangée, sous la barre de progression.</li>
+      <li>Trois groupes : chaîne à gauche, lecture au centre, actions à droite.</li>
+      <li>Les actions regroupées dans des pastilles arrondies.</li>
+      <li>Le bouton qui a le focus devient un disque plein, avec son nom ou son compteur dessous.</li>
+      <li>Une roue dentée pour tout le reste.</li>
+    </ul>
+  </div>
+  <div class="card"><b>Changé pour Oculo</b>
+    <ul>
+      <li>Couleurs d'Oculo : barre sarcelle, segments SponsorBlock abricot, coupures entre chapitres.</li>
+      <li>Nom du chapitre à côté du temps, comme aujourd'hui.</li>
+      <li>Pas de bouton IA ni « Merci ». « Save » = ajouter à une liste.</li>
+      <li>Le focus arrive sur la barre de progression (gauche/droite avance tout de suite), pas sur Lecture/Pause.</li>
+      <li>La roue ouvre le panneau arrondi d'Oculo, avec les boutons retirés en haut de la liste.</li>
+      <li>Titre en Roboto Condensed, pas en gras (règle de typo d'Oculo).</li>
+    </ul>
+  </div>
+</div>
+
+<h3>Inventaire tiré du code</h3>
+<div class="tablewrap"><table id="inv">
+<thead><tr><th>#</th><th>Bouton</th><th>Rangée aujourd'hui</th><th>Ce qu'il fait</th><th>Type</th><th>Remplacé par la télécommande ?</th><th>Option A</th></tr></thead>
+<tbody></tbody></table></div>
+<p class="note">Code : rangées dans <code>VideoPlayerGlue.onCreatePrimaryActions()</code> (dessus) et <code>onCreateSecondaryActions()</code> (dessous) ; boutons affichés par défaut : <code>PlayerTweaksData.PLAYER_BUTTON_DEFAULT</code> ; réglage existant : <code>PlayerSettingsPresenter.appendPlayerButtonsCategory()</code>, rangé par Oculo dans Réglages › Lecture › Avancé › « Player screen » › « Player buttons » (mode avancé seulement).</p>
+</section>
+
+<!-- ============ 2. Options ============ -->
+<section id="options">
+<h2>2. Proposition : une seule rangée</h2>
+<p>Trois options, à l'échelle d'une télé 1080p. Partout : titre et chaîne en haut, temps au-dessus des deux bouts de la barre, barre d'Oculo avec chapitres et SponsorBlock, une seule rangée de boutons dessous, suggestions qui dépassent en bas.</p>
+
+<div class="opt-h"><h3>Option A · Trois groupes</h3><span class="tag t-ok">recommandée · 12 boutons</span></div>
+<div class="pair">
+  <div class="shot"><span class="cap after">A · la barre apparaît</span><div class="stage"><div class="tv" id="tv-a1"></div></div></div>
+  <div class="shot"><span class="cap after">A · focus sur « J'aime »</span><div class="stage"><div class="tv" id="tv-a2"></div></div></div>
+</div>
+<div class="pair">
+  <div class="shot"><span class="cap after">A · la roue ouvre le panneau</span><div class="stage"><div class="tv" id="tv-a3"></div></div></div>
+  <div class="card">
+    <b>Ce qui reste</b>
+    <p>Gauche : chaîne (avatar), Description, Subscribe. Centre : précédente, Lecture/Pause (plus grand), suivante. Droite : J'aime, Je n'aime pas, Commentaires, Save ; puis Sous-titres et la roue.</p>
+    <b>Où va le reste</b>
+    <p>La roue remplace le bouton HQ et ouvre le même panneau, avec en haut : Quality, Speed, Playback mode, Sleep timer, Background playback, Screen off, Search. Puis les réglages avancés d'aujourd'hui.</p>
+    <b>Télécommande</b>
+    <ul>
+      <li>La barre apparaît : focus sur la barre de progression. Gauche/droite avance, OK met en pause.</li>
+      <li>Bas : focus sur Lecture/Pause, au centre.</li>
+      <li>Gauche/droite : passe d'un bouton au suivant, groupes compris, sans boucle.</li>
+      <li>Haut : retour à la barre. Bas : les suggestions.</li>
+      <li>Le nom (ou le compteur) s'affiche sous le bouton qui a le focus.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="pair" style="margin-top:22px">
+  <div>
+    <div class="opt-h"><h3>Option B · Essentiel, aligné à gauche</h3><span class="tag t-off">8 boutons</span></div>
+    <div class="shot"><span class="cap">B · focus sur la chaîne</span><div class="stage"><div class="tv" id="tv-b"></div></div></div>
+    <p class="note">Pas de boutons de lecture : OK et les touches ⏯ ⏮ ⏭ s'en chargent. Restent chaîne, J'aime, Je n'aime pas, Commentaires, Save, Sous-titres, Description et la roue. Bas depuis la barre : focus sur le premier bouton (la chaîne). Le plus proche d'aujourd'hui, en une rangée.</p>
+  </div>
+  <div>
+    <div class="opt-h"><h3>Option C · Minimal</h3><span class="tag t-off">5 boutons</span></div>
+    <div class="shot"><span class="cap">C · focus sur Lecture/Pause</span><div class="stage"><div class="tv" id="tv-c"></div></div></div>
+    <p class="note">Comme Netflix ou Google TV : précédente, Lecture/Pause, suivante au centre ; Sous-titres et la roue à droite. Tout le reste (J'aime, chaîne, Save…) dans le panneau. Très calme, mais J'aime et la chaîne demandent deux gestes de plus.</p>
+  </div>
+</div>
+<div class="card reco" style="margin-top:8px"><b>Pourquoi A.</b> Elle garde à un seul geste ce qu'on utilise vraiment pendant une vidéo (J'aime, commentaires, sous-titres, chaîne) tout en passant de deux rangées à une, et les groupes rendent 12 boutons faciles à lire. Elle ressemble à l'app YouTube que tu connais déjà, dans les couleurs d'Oculo.</div>
+<p class="note">Tailles à 1080p : boutons de 80 px (40dp), Lecture/Pause 96 px, icônes de 44 px, texte jamais sous 24 px (12sp), titre 56 px. Aujourd'hui, les boutons font 96 px chacun sur deux rangées.</p>
+</section>
+
+<!-- ============ 3. Normal vs advanced ============ -->
+<section id="modes">
+<h2>3. Barre normale et barre avancée</h2>
+<p>Le mode avancé existe déjà (Réglages › Système › Advanced mode). Il ajouterait seulement le bouton de débogage (statistiques techniques) à côté de la roue, et l'info technique (format, images par seconde, codec) en haut à droite.</p>
+<div class="pair">
+  <div class="shot"><span class="cap after">Normal · 12 boutons</span><div class="stage"><div class="tv" id="tv-n"></div></div></div>
+  <div class="shot"><span class="cap after">Avancé · 13 boutons</span><div class="stage"><div class="tv" id="tv-adv"></div></div></div>
+</div>
+<p class="note">En mode avancé, la liste « Player buttons » montre aussi les boutons rares : Video zoom, Rotate, Flip, Sound off, Auto frame rate, Seek interval, SponsorBlock, Playback queue, Share.</p>
+</section>
+
+<!-- ============ 4. Configurable ============ -->
+<section id="config">
+<h2>4. Barre configurable</h2>
+<p>Réglages › Lecture › « Player buttons ». Un aperçu de la barre en haut, puis un interrupteur par bouton, rangé par groupe. 12 au plus sur la barre ; le reste est toujours dans le panneau de la roue. La roue elle-même ne se retire pas.</p>
+<div class="pair">
+  <div class="shot"><span class="cap after">Haut de la liste · « Hold OK to move »</span><div class="stage"><div class="tv" id="tv-s1"></div></div></div>
+  <div class="shot"><span class="cap after">Bas de la liste · barre pleine, Reset</span><div class="stage"><div class="tv" id="tv-s2"></div></div></div>
+</div>
+<ul>
+  <li><b>Au-delà de 12</b> : l'interrupteur ne s'allume pas, et une note abricot dit « The bar is full (12 of 12). Turn one off first. »</li>
+  <li><b>Ordre</b> (si tu choisis 5b) : appui long sur OK, puis haut/bas pour déplacer, seulement dans son groupe.</li>
+  <li><b>Reset to default</b> : remet la barre normale de l'option choisie.</li>
+</ul>
+</section>
+
+<!-- ============ 5. Cost ============ -->
+<section id="cout">
+<h2>5. Facile ou coûteux</h2>
+<div class="cost">
+  <div class="card"><h3>Afficher / masquer <span class="tag t-ok">facile</span></h3><p>Le code a déjà un interrupteur pour chacun des 27 boutons, lu à chaque ouverture du lecteur. Il suffit de changer la liste par défaut, de cacher le débogage hors mode avancé et de montrer le réglage en mode simple avec un plafond de 12.</p></div>
+  <div class="card"><h3>Une seule rangée <span class="tag t-warn">moyen</span></h3><p>Mettre tous les boutons dans la rangée du bas et cacher celle du haut est simple ; la limite du code est justement 12 par rangée. Les trois groupes centrés et les pastilles demandent une mise en page à nous pour cette rangée : c'est le plus gros du travail. Le nom sous le bouton existe déjà (info-bulle).</p></div>
+  <div class="card"><h3>Panneau de la roue <span class="tag t-ok">facile</span></h3><p>Le panneau arrondi du bouton HQ existe. On y ajoute en tête des lignes qui appellent les mêmes actions que les boutons retirés (vitesse, mode de lecture, écran éteint…), avec leur valeur à droite.</p></div>
+  <div class="card"><h3>Ordre des boutons <span class="tag t-warn">moyen à coûteux</span></h3><p>Le réglage d'aujourd'hui ne garde que oui/non, pas d'ordre. Il faut une nouvelle liste ordonnée (le menu de l'appui long en a déjà une, on peut reprendre sa façon de faire) et le geste « déplacer » à la télécommande. Je conseille de le garder pour plus tard.</p></div>
+</div>
+</section>
+</div>
+
+<script>
+(function(){
+const ico=(n,s=44,c='')=>`<svg class="ic ${c}" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const vid=()=>'<div class="vid"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div><div class="scrimB"></div>';
+const CH=[0,.07,.28,.36,.41,.48,.56,.62,.79,.84,1];
+const SB=[[.565,.585,'s'],[.705,.725,'s'],[.915,.94,'s'],[.982,.993,'g']];
+function bar(x,y,w,o={}){
+  const focus=!!o.focus, played=o.played??.61, buf=o.buf??.68, gap=o.gap??6, h=o.h??(focus?16:8);
+  let s=`<div class="sb" style="left:${x}px;top:${y-h/2}px;width:${w}px;height:${h}px">`;
+  for(let i=0;i<CH.length-1;i++){
+    const L=CH[i]*w+(i?gap/2:0), R=CH[i+1]*w-(i<CH.length-2?gap/2:0), pw=R-L;
+    const fr=v=>Math.max(0,Math.min(1,(v*w-L)/pw));
+    s+=`<div class="pc" style="left:${L}px;width:${pw}px"><b class="bf" style="width:${fr(buf)*100}%"></b><b class="pl" style="width:${fr(played)*100}%"></b>`;
+    for(const [a,b,t] of SB){const a1=fr(a),b1=fr(b); if(b1>a1) s+=`<b class="sg ${t}" style="left:${a1*100}%;width:${(b1-a1)*100}%"></b>`;}
+    s+='</div>';
+  }
+  if(focus) s+=`<span class="knob" style="left:${played*w}px"></span>`;
+  return s+'</div>';
+}
+function btn(x,y,d,i,o={}){
+  const cls=['cb',o.focus?'f':'',o.on?'on':'',o.solo?'solo':''].join(' ');
+  return `<div class="${cls}" style="left:${x}px;top:${y}px;width:${d}px;height:${d}px">${ico(i,o.is||44)}${o.focus&&o.label?`<span class="lab">${o.label}</span>`:''}</div>`;
+}
+// pill group: items [{i,label,focus,on}] ; returns html, width
+function pill(x,y,items,d=80){
+  const pad=6,w=items.length*d+pad*2;
+  let s=`<div class="pg" style="left:${x}px;top:${y}px;width:${w}px;height:${d}px"></div>`;
+  items.forEach((it,k)=>{s+=btn(x+pad+k*d,y,d,it.i,it);});
+  return s;
+}
+const pillW=(n,d=80)=>n*d+12;
+function tp(x,y,w,text,focus){return `<div class="tp${focus?' f':''}" style="left:${x}px;top:${y}px;width:${w}px;height:80px">${text}</div>`;}
+function av(x,y,d,focus,label){return `<div class="av${focus?' f':''}" style="left:${x}px;top:${y}px;width:${d}px;height:${d}px">NL${focus&&label?`<span class="lab" style="position:absolute;top:calc(100% + 16px);left:50%;transform:translateX(-50%);font:500 24px/1 var(--sans);color:#F1F1F1;white-space:nowrap">${label}</span>`:''}</div>`;}
+const TITLE='We Rebuilt a Small Workshop in One Weekend';
+const META='Northwind Lab &bull; 1.2M views &bull; 3 days ago';
+function header(){return `<div class="ttl" style="top:600px">${TITLE}</div><div class="meta" style="top:678px">${META}</div>`;}
+function times(){return `<div class="time" style="left:96px;top:752px">10:56 <em>&middot; Wiring the bench</em></div><div class="time" style="right:96px;top:752px">17:57</div>`;}
+function sugg(){return `<div class="sug" style="left:96px;top:1024px"></div><div class="sug" style="left:684px;top:1024px;background:linear-gradient(135deg,#3a3346,#1d1a24)"></div><div class="sug" style="left:1272px;top:1024px;background:linear-gradient(135deg,#2c3f38,#17211d)"></div>`;}
+const RY=846; // row top
+function frameA(o={}){
+  const f=o.focus||'bar', adv=!!o.adv;
+  let s=vid()+header()+times()+bar(96,806,1728,{focus:f==='bar'});
+  // left
+  s+=av(96,RY,80,f==='chan','Northwind Lab');
+  s+=tp(196,RY,220,'Description',f==='desc');
+  s+=tp(432,RY,196,'Subscribe',f==='sub');
+  // center
+  s+=btn(800,RY,80,'prev',{solo:1,focus:f==='prev',label:'Previous'});
+  s+=btn(912,RY-8,96,o.paused?'play':'pause',{solo:1,focus:f==='play',label:'Pause',is:52});
+  s+=btn(1040,RY,80,'next',{solo:1,focus:f==='next',label:'Next'});
+  // right
+  const p2=adv?[{i:'cc',label:'Subtitles'},{i:'bug',label:'Video stats',focus:f==='stats'},{i:'gear',label:'More',focus:f==='gear'}]:[{i:'cc',label:'Subtitles',focus:f==='cc'},{i:'gear',label:'More',focus:f==='gear'}];
+  const p1=[{i:o.liked?'likef':'like',label:'38.7K',focus:f==='like',on:o.liked},{i:'dislike',label:'Dislike',focus:f==='dislike'},{i:'chat',label:'Comments',focus:f==='chat'},{i:'save',label:'Save',focus:f==='save'}];
+  const w2=pillW(p2.length), x2=1824-w2, x1=x2-16-pillW(4);
+  s+=pill(x1,RY,p1)+pill(x2,RY,p2);
+  if(adv) s+=`<div class="time" style="right:96px;top:64px;font-size:24px;color:#C9C9C9">1080p60 &middot; VP9 &middot; 0 dropped</div>`;
+  return s+sugg();
+}
+function frameB(){
+  let s=vid()+header()+times()+bar(96,806,1728,{});
+  s+=av(96,RY,80,true,'Northwind Lab');
+  s+=pill(196,RY,[{i:'like'},{i:'dislike'},{i:'chat'},{i:'save'}]);
+  s+=pill(196+pillW(4)+16,RY,[{i:'cc'}]);
+  s+=tp(196+pillW(4)+16+pillW(1)+16,RY,220,'Description',false);
+  s+=btn(1744,RY,80,'gear',{solo:1});
+  return s+sugg();
+}
+function frameC(){
+  let s=vid()+header()+times()+bar(96,806,1728,{});
+  s+=btn(800,RY,80,'prev',{solo:1});
+  s+=btn(912,RY-8,96,'pause',{solo:1,focus:true,label:'Pause',is:52});
+  s+=btn(1040,RY,80,'next',{solo:1});
+  s+=pill(1824-pillW(2),RY,[{i:'cc'},{i:'gear'}]);
+  return s+sugg();
+}
+function frameA3(){
+  // the player panel: the video is fitted into the left part, controls hidden
+  let s=`<div style="left:0;top:200px;width:1208px;height:680px;overflow:hidden">${vid().replace('<div class="scrimB"></div>','')}</div>`;
+  s+=`<div class="pnl"><div class="in"><div class="lb">Player</div><h5>Settings &amp; more</h5><div class="ds">${TITLE}</div>
+  <div class="rows">
+   <div class="r f">${ico('hq',36)}Quality<span class="v">Auto &middot; 1080p</span></div>
+   <div class="r">${ico('speed',36)}Speed<span class="v">1.0x</span></div>
+   <div class="r">${ico('repeat',36)}Playback mode<span class="v">Play next</span></div>
+   <div class="r">${ico('moon',36)}Sleep timer<span class="v">Off</span></div>
+   <div class="r">${ico('pip',36)}Background playback</div>
+   <div class="r">${ico('screenoff',36)}Screen off</div>
+   <div class="r">${ico('search',36)}Search</div>
+   <div class="r dim">${ico('sliders',36)}Advanced playback settings<span class="v">&rsaquo;</span></div>
+  </div></div></div>`;
+  return s;
+}
+function frameToday(){
+  let s=vid()+`<div class="ttl" style="left:116px;top:536px;font-size:64px">${TITLE}</div><div class="meta" style="left:116px;top:628px;font-size:31px;color:#F1F1F1">Northwind Lab &bull; 1.2M views &bull; Published on Nov 8, 2026 &bull; 38.7K &bull; 840 &bull; 3.1M subscribers</div>`;
+  const top=['pause','prev','next','repeat','speed','pip','screenoff','chat','search'];
+  const bot=['hq','CH','like','dislike','cc','pladd','subs','info','bug'];
+  top.forEach((n,k)=>{const x=87+k*117; s+=`<div class="oldcb${n==='repeat'?' on':''}" style="left:${x}px;top:736px">${ico(n,52)}</div><div class="badge" style="left:${x+28}px;top:690px">${k+1}</div>`;});
+  s+=bar(116,860,1690,{h:8});
+  bot.forEach((n,k)=>{const x=87+k*117; const inner=n==='CH'?`<div class="av" style="position:static;width:60px;height:60px;font-size:22px">NL</div>`:ico(n,52);
+    s+=`<div class="oldcb${k===0?' f':''}" style="left:${x}px;top:888px">${inner}</div><div class="badge" style="left:${x+28}px;top:${k===0?990:986}px">${k+10}</div>`;});
+  s+=`<div class="time" style="right:114px;top:750px;font-size:32px;text-align:right;line-height:1.35">4K/30/VP9<br>Fri Nov 20 11:05 PM</div>`;
+  s+=`<div class="time" style="right:114px;top:900px;font-size:32px;text-align:right;line-height:1.35">Remaining: 7:00<br><em>Wiring the bench</em> &middot; 10:56 / 17:57</div>`;
+  s+=`<div class="tip" style="left:180px;top:1004px">Advanced playback settings</div>`;
+  return s;
+}
+function frameYT(){
+  let s=vid();
+  s+=`<div class="yt-blk" style="left:96px;top:104px;width:820px;height:44px"></div><div class="yt-blk" style="left:96px;top:168px;width:360px;height:26px;opacity:.7"></div>`;
+  s+=`<div class="yt-lbl" style="left:940px;top:110px">title</div><div class="yt-lbl" style="left:476px;top:166px">channel &bull; views &bull; age</div>`;
+  s+=`<div class="time" style="left:96px;top:664px">0:33</div><div class="time" style="right:96px;top:664px">20:37</div>`;
+  s+=`<div style="left:96px;top:710px;width:1728px;height:8px;border-radius:4px;background:rgba(255,255,255,.3)"></div><div style="left:96px;top:710px;width:46px;height:8px;border-radius:4px;background:#fff"></div><div style="left:1054px;top:708px;width:6px;height:12px;background:#ddd"></div>`;
+  s+=`<div class="cb solo" style="left:96px;top:752px;width:72px;height:72px"></div>`;
+  s+=`<div class="tp" style="left:180px;top:752px;width:196px;height:72px;line-height:72px;font-family:var(--sans);font-size:24px">Description</div><div class="tp" style="left:388px;top:752px;width:178px;height:72px;line-height:72px;font-family:var(--sans);font-size:24px">Subscribe</div>`;
+  s+=btn(822,752,72,'prev',{solo:1,is:36})+btn(912,744,88,'pause',{solo:1,is:44})+btn(1026,752,72,'next',{solo:1,is:36});
+  s+=`<div class="pg" style="left:1236px;top:752px;width:432px;height:72px"></div>`;
+  ['like','dislike','chat','sparkle','save','heart'].forEach((n,k)=>{const x=1236+k*72;
+    if(n==='sparkle'||n==='heart'){s+=`<div class="cb" style="left:${x}px;top:752px;width:72px;height:72px"><div style="position:static;width:30px;height:30px;border:3px solid #ddd;border-radius:${n==='heart'?'50%':'6px'};transform:rotate(45deg)"></div></div>`;}
+    else s+=btn(x,752,72,n,{is:36,focus:k===0,label:'20K'});});
+  s+=`<div class="pg" style="left:1680px;top:752px;width:144px;height:72px"></div>`+btn(1680,752,72,'cc',{is:36})+btn(1752,752,72,'gear',{is:36});
+  s+=`<div class="yt-lbl" style="left:96px;top:600px">times above both ends</div><div class="yt-lbl" style="left:200px;top:842px">channel + 2 pills</div><div class="yt-lbl" style="left:900px;top:846px">transport</div><div class="yt-lbl" style="left:1340px;top:846px">actions (AI, thanks…)</div><div class="yt-lbl" style="left:1680px;top:846px">CC + gear</div>`;
+  s+=`<div class="sug" style="left:96px;top:910px;height:200px;opacity:.8"></div><div class="sug" style="left:684px;top:910px;height:200px;opacity:.8"></div><div class="sug" style="left:1272px;top:910px;height:200px;opacity:.8"></div>`;
+  return s;
+}
+function settingsChrome(){
+  let s=`<div style="inset:0;background:radial-gradient(912px 912px at 78% 25%,rgba(50,230,220,.20),rgba(50,230,220,0) 100%),#000"></div>`;
+  s+=`<div style="left:67px;top:73px;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#9aa 0,#555 45%,#222 100%)"></div>`;
+  ['home','subs','history','playcirc','user','sub2','history','pladd','gear'].forEach((n,k)=>{s+=`<div class="rail-i${n==='gear'?' cur':''}" style="left:76px;top:${190+k*78}px">${ico(n,40)}</div>`;});
+  s+=`<div style="left:188px;top:66px;width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;color:#eee"><div style="position:static;width:14px;height:26px;border-radius:7px;border:4px solid #eee"></div></div>`;
+  s+=`<div style="left:278px;top:66px;width:630px;height:72px;border-radius:36px;background:rgba(255,255,255,.15);font:400 34px/72px var(--sans);padding-left:34px;color:#ddd">Search</div>`;
+  s+=`<div style="left:926px;top:66px;width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;color:#eee">${ico('gear',40)}</div>`;
+  s+=`<div style="left:1468px;top:72px;font:700 36px/1 var(--sans)">3:32 PM</div><div style="left:1486px;top:122px;font:700 21px/1 var(--sans)">Fri Nov 28</div>`;
+  s+=`<div style="left:1634px;top:78px;display:flex;align-items:center;gap:2px;font:700 54px/1 var(--sans)"><b style="position:static;display:inline-block;width:52px;height:46px;border-radius:13px;border:5px solid #fff;background:linear-gradient(135deg,#2FE3F0,#22D3C8 55%,#78F5BE)"></b>culo</div>`;
+  s+=`<div style="left:188px;top:186px;font:400 50px/1 var(--cond)">Settings</div>`;
+  const cats=[['playcirc','Playback','Play the next one &middot; Auto &middot; 1.0'],['cc','Audio &amp; Subtitles','English &middot; Yellow on semitransparent'],['home','Home &amp; Display','Home &middot; 5 min &middot; 1.0x'],['user','Account &amp; History','Signed in &middot; English'],['shield','SponsorBlock &amp; Filters','SponsorBlock'],['remote','Remote &amp; Devices','43 settings'],['info','System','0.15.0']];
+  cats.forEach((c,k)=>{s+=`<div class="cat${k===0?' sel':''}" style="top:${280+k*98}px">${ico(c[0],36)}<div class="cn">${c[1]}</div><div class="cs">${c[2]}</div></div>`;});
+  return s;
+}
+const sw=(on,lock)=>`<span class="sw${on?' on':''}${lock?' lock':''}"></span>`;
+function prevStrip(){
+  return `<div class="prev"><div class="g"><span class="a"></span><span class="t hot">Description</span><span class="t">Subscribe</span></div>
+  <div class="g"><span class="d">${ico('prev',24)}</span><span class="d" style="background:rgba(255,255,255,.14)">${ico('pause',26)}</span><span class="d">${ico('next',24)}</span></div>
+  <div class="g"><span class="g pl"><span class="d">${ico('like',24)}</span><span class="d">${ico('dislike',24)}</span><span class="d">${ico('chat',24)}</span><span class="d">${ico('save',24)}</span></span><span class="g pl"><span class="d">${ico('cc',24)}</span><span class="d">${ico('gear',24)}</span></span></div></div>`;
+}
+function frameS1(){
+  let s=settingsChrome();
+  s+=`<div class="pane"><div class="in"><div class="bc">Playback &rsaquo; Player buttons</div><h6>Player buttons</h6><div class="sm">Up to 12 on the bar. The others stay one press away in More (the gear).</div>${prevStrip()}
+  <div class="hdg"><b>On the bar</b>&nbsp;&middot; 12 of 12 &nbsp;&middot; Left</div>
+  <div class="r">${ico('user',34)}Channel<span class="grp"></span>${sw(1)}</div>
+  <div class="r f"><span class="ord">&#8597;</span>${ico('info',34)}Description<span class="hint">Hold OK to move</span>${sw(1)}</div>
+  <div class="r">${ico('subs',34)}Subscribe<span class="grp"></span>${sw(1)}</div>
+  <div class="hdg">Center</div>
+  <div class="r">${ico('prev',34)}Previous<span class="grp"></span>${sw(1)}</div>
+  <div class="r">${ico('pause',34)}Play / Pause<span class="grp"></span>${sw(1)}</div>
+  </div><div class="fadeB"></div></div>`;
+  return s;
+}
+function frameS2(){
+  let s=settingsChrome();
+  s+=`<div class="pane"><div class="fadeT"></div><div class="in" style="padding-top:20px">
+  <div class="hdg" style="padding-top:6px">Right</div>
+  <div class="r">${ico('save',34)}Save to playlist<span class="grp"></span>${sw(1)}</div>
+  <div class="r">${ico('cc',34)}Subtitles<span class="grp"></span>${sw(1)}</div>
+  <div class="r">${ico('gear',34)}More<span class="grp">Always on</span>${sw(1,1)}</div>
+  <div class="hdg"><b>In More</b>&nbsp;&middot; not on the bar</div>
+  <div class="r f">${ico('speed',34)}Speed<span class="hint"></span>${sw(0)}</div>
+  <div class="notice">${ico('info',30)}The bar is full (12 of 12). Turn one off first.</div>
+  <div class="r">${ico('repeat',34)}Playback mode<span class="grp"></span>${sw(0)}</div>
+  <div class="hdg">Advanced mode only</div>
+  <div class="r">${ico('bug',34)}Video stats<span class="grp"></span>${sw(0)}</div>
+  <span class="reset">Reset to default</span>
+  </div></div>`;
+  return s;
+}
+const put=(id,html)=>{const el=document.getElementById(id); if(el) el.innerHTML=html;};
+put('tv-today',frameToday()); put('tv-yt',frameYT());
+put('tv-a1',frameA({focus:'bar'})); put('tv-a2',frameA({focus:'like'})); put('tv-a3',frameA3());
+put('tv-b',frameB()); put('tv-c',frameC());
+put('tv-n',frameA({focus:'play'})); put('tv-adv',frameA({focus:'stats',adv:true}));
+put('tv-s1',frameS1()); put('tv-s2',frameS2());
+
+// legend + inventory
+const INV=[
+ ['pause','Play / Pause','Dessus','Lecture ou pause.','2 états','Oui : OK sur la barre, touche ⏯','Centre (gardé, plus grand)'],
+ ['prev','Previous','Dessus','Vidéo précédente.','Simple','En partie : touche ⏮','Centre'],
+ ['next','Next','Dessus','Vidéo suivante.','Simple','En partie : touche ⏭, suggestions','Centre'],
+ ['repeat','Playback mode','Dessus','Répéter, liste, aléatoire, pause à la fin… (7 modes).','Multi-état, appui long = liste','Non','Panneau (ligne avec valeur)'],
+ ['speed','Speed','Dessus','Vitesse de lecture.','Liste','Option avancée : OK = vitesse','Panneau'],
+ ['pip','Background playback','Dessus','Lecture en arrière-plan / incrustation.','Simple','Non','Panneau'],
+ ['screenoff','Screen dimming','Dessus','Éteindre ou assombrir l\'écran (audio seul).','Multi-état, appui long = réglages','Non','Panneau (« Screen off »)'],
+ ['chat','Chat / Comments','Dessus','Commentaires, ou clavardage d\'un direct.','2 états','Non','Droite'],
+ ['search','Search','Dessus','Ouvre la recherche.','Simple','Oui : Retour puis la recherche','Panneau'],
+ ['hq','Advanced playback settings (HQ)','Dessous','Ouvre le panneau : formats, zoom, minuterie de sommeil…','Simple','Non','Devient la roue (More)'],
+ ['user','Open channel','Dessous','Ouvre la chaîne (avatar). Appui long = notifications.','Simple','Non','Gauche (avatar)'],
+ ['like','Like','Dessous','J\'aime (lié à Je n\'aime pas).','2 états','Option : touches page/chaîne','Droite'],
+ ['dislike','Dislike','Dessous','Je n\'aime pas.','2 états','Option : touches page/chaîne','Droite'],
+ ['cc','Subtitles','Dessous','Sous-titres oui/non. Appui long = langue et style.','2 états','Non','Droite'],
+ ['pladd','Add to playlist','Dessous','Ajouter à une liste (dont À regarder plus tard).','Simple','Non','Droite (« Save »)'],
+ ['subs','Subscribe','Dessous','S\'abonner / se désabonner. Appui long = notifications.','2 états','Non','Gauche (pastille)'],
+ ['info','Video description','Dessous','Description de la vidéo (panneau « About this video »).','Simple','Non','Gauche (pastille)'],
+ ['bug','Debug info (Video stats)','Dessous','Statistiques techniques par-dessus la vidéo.','2 états','Non','Mode avancé seulement'],
+ ['zoom','Video zoom','masqué','Zoom de l\'image.','Liste','Non','Liste avancée'],
+ ['queue','Playback queue','masqué','File de lecture.','Simple','Non','Liste avancée'],
+ ['share','Share','masqué','Partager le lien.','Simple','Non','Liste avancée'],
+ ['seekint','Seek interval','masqué','Pas de l\'avance rapide.','Liste','Non','Liste avancée'],
+ ['shield','SponsorBlock','masqué','Réglages SponsorBlock de la vidéo.','Simple','Non','Liste avancée'],
+ ['rotate','Rotate','masqué','Tourner l\'image.','Simple','Non','Liste avancée'],
+ ['flip','Flip','masqué','Image en miroir.','Simple','Non','Liste avancée'],
+ ['mute','Sound off','masqué','Couper le son.','2 états','Oui : volume de la télé','Liste avancée'],
+ ['afr','Auto frame rate','masqué','Fréquence d\'image auto.','2 états, appui long = réglages','Non','Liste avancée'],
+];
+const tb=document.querySelector('#inv tbody'); let rows='';
+INV.forEach((r,k)=>{const typ=r[4]; rows+=`<tr><td class="n">${k<18?k+1:'–'}</td><td class="nm">${ico(r[0],20)}${r[1]}</td><td>${r[2]==='masqué'?'<span class="tag t-off">masqué par défaut</span>':r[2]}</td><td>${r[3]}</td><td>${typ}</td><td>${r[5]}</td><td>${r[6]}</td></tr>`;});
+tb.innerHTML=rows;
+const lg=document.getElementById('legend-today'); let li='';
+INV.slice(0,18).forEach((r,k)=>{const gone=/Panneau|avancé|roue/.test(r[6]); li+=`<li><span class="nb">${k+1}</span><span><b>${r[1]}</b> <span style="color:var(--tx2)">· ${r[2].toLowerCase()} · option A : ${r[6]}</span></span></li>`;});
+lg.innerHTML=li;
+
+// scale every 1920x1080 frame to its box
+function fit(){document.querySelectorAll('.stage').forEach(st=>{const tv=st.querySelector('.tv'); if(tv) tv.style.transform=`scale(${st.clientWidth/1920})`;});}
+fit(); if(window.ResizeObserver){const ro=new ResizeObserver(fit); document.querySelectorAll('.stage').forEach(s=>ro.observe(s));} else addEventListener('resize',fit);
+})();
+</script>
+</body>
+</html>
