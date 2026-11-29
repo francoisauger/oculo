@@ -33,9 +33,11 @@ public final class OculoSettingsMap {
     public static final int T_ACCT = 3;
     public static final int T_FILT = 4;
     public static final int T_REMOTE = 5;
-    public static final int T_SYS = 6;
-    public static final int T_ADV = 7;
-    public static final int TILE_COUNT = 8;
+    /** 0.16.0: « AI », Oculo's own rows only (OculoAiSettings); no upstream setting goes there. */
+    public static final int T_AI = 6;
+    public static final int T_SYS = 7;
+    public static final int T_ADV = 8;
+    public static final int TILE_COUNT = 9;
 
     // Modes
     public static final char S = 'S';

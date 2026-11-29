@@ -27,6 +27,7 @@ import androidx.leanback.widget.SpeechOrbView;
 
 import com.liskovsoft.smartyoutubetv2.common.oculo.ai.OculoAi;
 import com.liskovsoft.smartyoutubetv2.common.oculo.ai.OculoAiFailure;
+import com.liskovsoft.smartyoutubetv2.common.oculo.ai.OculoAiModels;
 import com.liskovsoft.smartyoutubetv2.common.oculo.ai.OculoAiProvider;
 import com.liskovsoft.smartyoutubetv2.common.oculo.ai.stt.Vad;
 import com.liskovsoft.smartyoutubetv2.common.oculo.ai.stt.VoiceRecorder;
@@ -66,6 +67,8 @@ public final class OculoVoiceSearch {
     private VoiceRecorder mRec;
     private int mToken;
     private boolean mTranscribing;
+    /** The key that hears this voice search (set when it starts). */
+    private OculoAi.Binding mBinding;
     private FrameLayout mOverlay;
     private View mDisc;
     private TextView mTitle;
@@ -106,7 +109,7 @@ public final class OculoVoiceSearch {
 
     /** A voice search can run without Android's recognizer (the top bar's mic opens search listening). */
     public static boolean isAvailable(@Nullable Context c) {
-        return c != null && OculoAi.isEnabled(c) && OculoAi.speechProvider(c) != null;
+        return c != null && OculoAi.isEnabled(c) && OculoAi.speechBinding(c) != null;
     }
 
     public boolean active() {
@@ -122,10 +125,12 @@ public final class OculoVoiceSearch {
         if (c == null) {
             return false;
         }
-        OculoAiProvider provider = OculoAi.speechProvider(c);
-        if (provider == null) {
+        OculoAi.Binding binding = OculoAi.speechBinding(c);
+        if (binding == null) {
             return false;
         }
+        mBinding = binding;
+        OculoAiProvider provider = binding.provider;
         if (active()) {
             stopNow();
             return true;
@@ -236,15 +241,17 @@ public final class OculoVoiceSearch {
         mTranscribing = true;
         showCard(c.getString(R.string.oculo_ai_voice_transcribing), null, provider);
         final Context app = c.getApplicationContext();
-        final String key = OculoAi.apiKey(app, provider);
+        final OculoAi.Binding binding = mBinding;
+        final String key = OculoAi.apiKey(app, binding);
         final String base = OculoAi.baseUrl(app, provider);
+        final String model = OculoAiModels.speech(app, provider);
         final String lang = OculoAi.appLang(c);
         new Thread(() -> {
             long t0 = SystemClock.elapsedRealtime();
             OculoAiProvider.Transcript t = null;
             OculoAiFailure fail = null;
             try {
-                t = provider.transcribe(base, key, r.wav, lang, STT_DEADLINE_MS);
+                t = provider.transcribe(base, key, model, r.wav, lang, STT_DEADLINE_MS);
             } catch (OculoAiFailure f) {
                 fail = f;
             }
@@ -252,12 +259,12 @@ public final class OculoVoiceSearch {
             final OculoAiProvider.Transcript ft = t;
             final OculoAiFailure ff = fail;
             if (ff != null) {
-                OculoAi.log("voice: %s %s failed after %d ms: %s (audio %.1f s)", provider.id(), provider.speechModel(), ms, ff.shortReason(), r.audioMs / 1000f);
+                OculoAi.log("voice: %s %s failed after %d ms: %s (audio %.1f s)", provider.id(), model, ms, ff.shortReason(), r.audioMs / 1000f);
                 if (ff.kind == OculoAiFailure.Kind.AUTH) {
-                    OculoAi.markRefused(app, provider, true);
+                    OculoAi.markRefused(app, binding, true);
                 }
             } else {
-                OculoAi.log("voice: %s %s %d ms (%s, audio %.1f s, %d kB, end by %s, %d words)", provider.id(), provider.speechModel(), ms,
+                OculoAi.log("voice: %s %s %d ms (%s, audio %.1f s, %d kB, end by %s, %d words)", provider.id(), model, ms,
                         ft.usage, r.audioMs / 1000f, r.wav.length / 1024, r.why, ft.text.isEmpty() ? 0 : ft.text.split("\\s+").length);
             }
             mMain.post(() -> {

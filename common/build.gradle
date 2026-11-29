@@ -25,6 +25,22 @@ android {
         // More info: http://myhexaville.com/2017/03/10/android-multidex/
         // Additionally, you should extend your application from MultiDexApplication
         multiDexEnabled = true
+
+        // Oculo (0.16.0): AI model ids can be changed without code: oculo.ai.model.<provider>.<smart|speech>=<id> in
+        // local.properties (OculoAiModels, OCULO.md « AI key, voice and smart search »)
+        def oculoAiModels = []
+        def localProps = rootProject.file('local.properties')
+        if (localProps.exists()) {
+            def p = new Properties()
+            localProps.withInputStream { p.load(it) }
+            p.stringPropertyNames().sort().each { name ->
+                def m = name =~ /^oculo\.ai\.model\.([a-z]+)\.(smart|speech)$/
+                if (m.matches() && p.getProperty(name).trim() ==~ /[A-Za-z0-9][A-Za-z0-9._:\/\-]{1,99}/) {
+                    oculoAiModels << "${m.group(1)}.${m.group(2)}=${p.getProperty(name).trim()}"
+                }
+            }
+        }
+        buildConfigField "String", "OCULO_AI_MODELS", "\"${oculoAiModels.join(';')}\""
     }
 
     buildTypes {

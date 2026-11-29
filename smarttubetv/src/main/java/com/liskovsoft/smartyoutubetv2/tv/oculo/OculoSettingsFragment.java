@@ -723,6 +723,7 @@ public class OculoSettingsFragment extends Fragment implements BrowseSupportFrag
             desc = opened.summary;
             addOpened(items, opened);
         } else if (tile != null) {
+            desc = tile.description; // 0.16.0: AI's short explanation
             for (OculoSettingsNode node : tile.simple) {
                 items.add(new Item(Item.NODE, node.title, node, null, null));
             }

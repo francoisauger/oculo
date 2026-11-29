@@ -155,6 +155,7 @@ public class OculoSettingsMapTest {
             assertTrue("tile " + entry.tile, entry.tile >= 0 && entry.tile < OculoSettingsMap.TILE_COUNT);
             assertTrue("source " + entry.source, entry.source >= 0 && entry.source < OculoSettingsMap.SOURCE_COUNT);
             assertTrue("an entry needs a category or an item", entry.cat != null || entry.item != null);
+            assertTrue("the AI category holds Oculo's own rows only (OculoAiSettings)", entry.tile != OculoSettingsMap.T_AI);
 
             if (entry.isShown()) {
                 assertTrue("shown entry without label", entry.label != 0);
@@ -173,10 +174,27 @@ public class OculoSettingsMapTest {
         }
 
         for (int tile = 0; tile < OculoSettingsMap.T_ADV; tile++) {
+            if (tile == OculoSettingsMap.T_AI) {
+                continue; // 0.16.0: no upstream setting; its rows are OculoAiSettings'
+            }
             int simple = simplePerTile.containsKey(tile) ? simplePerTile.get(tile) : 0;
             // Account and System also get Oculo-made simple rows (Account; Advanced mode, About Oculo)
             assertTrue("tile " + tile + " has " + simple + " simple rows", simple >= 1 && simple <= 6);
         }
+    }
+
+    @Test
+    public void tilesLineUp() {
+        assertEquals(OculoSettingsMap.TILE_COUNT, OculoSettingsModel.TILE_IDS.length);
+        assertEquals(OculoSettingsMap.TILE_COUNT, OculoSettingsModel.TILE_TITLES.length);
+        assertEquals(OculoSettingsMap.TILE_COUNT, OculoSettingsTiles.TILE_ICONS.length);
+        assertEquals("ai", OculoSettingsModel.TILE_IDS[OculoSettingsMap.T_AI]);
+        assertEquals("sys", OculoSettingsModel.TILE_IDS[OculoSettingsMap.T_SYS]);
+        assertEquals("adv", OculoSettingsModel.TILE_IDS[OculoSettingsMap.T_ADV]);
+        // AI comes right before System, Advanced stays last
+        assertEquals(OculoSettingsMap.T_REMOTE + 1, OculoSettingsMap.T_AI);
+        assertEquals(OculoSettingsMap.T_AI + 1, OculoSettingsMap.T_SYS);
+        assertEquals(OculoSettingsMap.TILE_COUNT - 1, OculoSettingsMap.T_ADV);
     }
 
     @Test

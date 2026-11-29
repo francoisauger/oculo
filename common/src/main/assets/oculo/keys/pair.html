@@ -133,7 +133,10 @@ button.go:disabled { opacity: .55; }
   var STR = {
     fr: {
       title: 'Ta clé {provider}',
-      lead: 'Colle ta clé {provider} ici. Elle part chiffrée vers la télé, qui la vérifie auprès du service puis la garde chiffrée. C’est ta clé : les appels sont facturés à ton compte (l’offre gratuite suffit d’habitude).',
+      lead: 'Colle ta clé {provider} ici{use}. Elle part chiffrée vers la télé, qui la vérifie auprès du service puis la garde chiffrée. C’est ta clé : les appels sont facturés à ton compte {provider}{free}.',
+      useVoice: ', pour la recherche vocale',
+      free: ' (l’offre gratuite suffit d’habitude)',
+      mismatch: 'Cette clé ressemble à une clé {other}, mais la télé attend une clé {provider}. Sur la télé, reviens en arrière et choisis {other}, ou appuie de nouveau sur « Envoyer à la télé » pour l’envoyer quand même.',
       codeLabel: 'Le code affiché sur la télé',
       keyLabel: 'Ta clé',
       keyPh: 'Colle ta clé ici',
@@ -160,7 +163,10 @@ button.go:disabled { opacity: .55; }
     },
     en: {
       title: 'Your {provider} key',
-      lead: 'Paste your {provider} key here. It travels encrypted to the TV, which checks it with the service and keeps it encrypted. It is your own key: calls are billed to your account (the free tier is usually enough).',
+      lead: 'Paste your {provider} key here{use}. It travels encrypted to the TV, which checks it with the service and keeps it encrypted. It is your own key: calls are billed to your {provider} account{free}.',
+      useVoice: ', for voice search',
+      free: ' (the free tier is usually enough)',
+      mismatch: 'This key looks like it comes from {other}, but the TV is waiting for a key from {provider}. On the TV, go back and choose {other}, or press “Send to the TV” again to send it anyway.',
       codeLabel: 'The code shown on the TV',
       keyLabel: 'Your key',
       keyPh: 'Paste your key here',
@@ -189,7 +195,17 @@ button.go:disabled { opacity: .55; }
   var en = C && C.lang === 'en';
   var T = STR[en ? 'en' : 'fr'];
   var provider = (C && C.provider) || 'AI';
-  function t(k) { return T[k].replace(/\{provider\}/g, provider); }
+  var useText = C && C.use === 'voice' ? T.useVoice : '';
+  var freeText = C && C.free ? T.free : '';
+  function t(k) { return T[k].replace(/\{provider\}/g, provider).replace('{use}', useText).replace('{free}', freeText); }
+  // What each service's keys start with (kept in step with OculoAiProvider.keyPrefix()), most specific first: a hint
+  // only, the TV's check with the service decides.
+  var PREFIXES = [['sk-ant-', 'Anthropic', 'anthropic'], ['sk-or-', 'OpenRouter', 'openrouter'], ['AIza', 'Gemini', 'gemini'], ['sk-', 'OpenAI', 'openai']];
+  function looksLike(key) {
+    for (var i = 0; i < PREFIXES.length; i++) { if (key.indexOf(PREFIXES[i][0]) === 0) return PREFIXES[i]; }
+    return null;
+  }
+  var warned = '';
   document.documentElement.lang = en ? 'en' : 'fr';
   document.title = 'Oculo · ' + t('title');
   Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (el) { el.textContent = t(el.getAttribute('data-t')); });
@@ -233,6 +249,12 @@ button.go:disabled { opacity: .55; }
     var c = code || (codeEl.value || '').replace(/[^0-9A-Za-z]/g, '').toUpperCase();
     if (!code && c.length !== 8) { status(t('emptyCode'), 'bad'); codeEl.focus(); return; }
     if (!key) { status(t('emptyKey'), 'bad'); keyEl.focus(); return; }
+    var like = looksLike(key);
+    if (like && C && C.providerId && like[2] !== C.providerId && warned !== key) {
+      warned = key;
+      status(t('mismatch').replace(/\{other\}/g, like[1]), 'bad');
+      return;
+    }
     var box;
     try {
       box = OculoSeal.seal(C.pub, C.session, JSON.stringify({ v: 1, code: c, name: C.name, key: key }));

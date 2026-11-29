@@ -37,6 +37,7 @@
     <string name="oculo_tile_acct">Compte et historique</string>
     <string name="oculo_tile_filt">SponsorBlock et filtres</string>
     <string name="oculo_tile_remote">Télécommande et appareils</string>
+    <string name="oculo_tile_ai">IA</string>
     <string name="oculo_tile_sys">Système</string>
     <string name="oculo_tile_adv">Avancé</string>
     <string name="oculo_set_heading_advanced">Avancé</string>

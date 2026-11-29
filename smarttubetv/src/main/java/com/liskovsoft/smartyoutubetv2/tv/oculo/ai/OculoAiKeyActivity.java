@@ -27,6 +27,7 @@ import com.liskovsoft.smartyoutubetv2.common.oculo.ai.OculoAi;
 import com.liskovsoft.smartyoutubetv2.common.oculo.ai.OculoAiKeys;
 import com.liskovsoft.smartyoutubetv2.common.oculo.ai.OculoAiProvider;
 import com.liskovsoft.smartyoutubetv2.common.oculo.ai.OculoAiSettings;
+import com.liskovsoft.smartyoutubetv2.common.oculo.ai.OculoAiSlot;
 import com.liskovsoft.smartyoutubetv2.common.oculo.ai.keys.KeyBox;
 import com.liskovsoft.smartyoutubetv2.common.oculo.ai.keys.KeyPairing;
 import com.liskovsoft.smartyoutubetv2.common.oculo.ai.keys.PairPage;
@@ -37,14 +38,18 @@ import java.io.FileDescriptor;
 import java.io.PrintWriter;
 import java.net.InetAddress;
 import java.security.SecureRandom;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Oculo (0.15.0): Settings › System › « AI key »: add, replace, check or remove the user's own key without typing it on
  * the TV (OCULO.md « AI key, voice and smart search »; ported from Frank's Bar's key screen, in the sign-in screen's
- * look). The provider comes from the intent ({@link OculoAiSettings#EXTRA_PROVIDER}; Gemini today).
+ * look). The key slot comes from the intent ({@link OculoAiSettings#EXTRA_SLOT}: the main key, or the voice key);
+ * the service is chosen here, on the TV, before the QR code (« choose »: one pill per provider, the focused one
+ * explained below; the voice key offers only the providers that can hear), so the pairing itself is 0.15.0's, unchanged.
  * <p>
- * States: home (none / saved / refused / lost), pairing (the TV serves a one-time page: QR code + address + code),
- * done, expired, locked, nonet, error, confirm (remove), verifying. Back: from any state to home (stopping the
+ * States: home (none / saved / refused / lost), choose (the service), pairing (the TV serves a one-time page: QR code +
+ * address + code), done, expired, locked, nonet, error, confirm (remove), verifying. Back: from any state to home (stopping the
  * server), from home out. The server never outlives the pairing state: stopped on Back, when the activity stops (the
  * app goes to the background, another screen comes over it), after the key is saved, and by itself after 10 minutes.
  * Not exported: only Oculo's Settings open it.
@@ -54,7 +59,11 @@ public final class OculoAiKeyActivity extends MotherActivity {
     private static volatile String sPairingInfo;
 
     private final Handler mMain = new Handler(Looper.getMainLooper());
+    private OculoAiSlot mSlot;
+    /** The slot's provider, or the one chosen for the pairing; null before a choice when the slot is empty. */
     private OculoAiProvider mProvider;
+    private TextView mTitle;
+    private TextView mChip;
     private TextView mWhy;
     private View mPairBox;
     private TextView mAddress;
@@ -81,11 +90,13 @@ public final class OculoAiKeyActivity extends MotherActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        mProvider = OculoAi.provider(getIntent().getStringExtra(OculoAiSettings.EXTRA_PROVIDER));
-        if (mProvider == null) {
-            mProvider = OculoAi.providers().get(0);
+        mSlot = OculoAiSlot.of(getIntent().getStringExtra(OculoAiSettings.EXTRA_SLOT));
+        if (mSlot == null) {
+            mSlot = OculoAiSlot.MAIN;
         }
         setContentView(R.layout.oculo_ai_key);
+        mTitle = findViewById(R.id.oculo_ai_title);
+        mChip = findViewById(R.id.oculo_ai_provider);
         mWhy = findViewById(R.id.oculo_ai_why);
         mPairBox = findViewById(R.id.oculo_ai_pair);
         mAddress = findViewById(R.id.oculo_ai_address);
@@ -101,9 +112,8 @@ public final class OculoAiKeyActivity extends MotherActivity {
         mMsg = findViewById(R.id.oculo_ai_msg);
         mWhere = findViewById(R.id.oculo_ai_where);
         mActs = findViewById(R.id.oculo_ai_actions);
-        ((TextView) findViewById(R.id.oculo_ai_provider)).setText(mProvider.displayName());
-        mWhy.setText(getString(R.string.oculo_ai_key_why, mProvider.displayName(), mProvider.accountName()));
-        mWhere.setText(getString(R.string.oculo_ai_key_where, mProvider.keyPageLabel()));
+        mTitle.setText(mSlot == OculoAiSlot.VOICE ? R.string.oculo_ai_key_title_voice
+                : OculoAi.isSplit(this) ? R.string.oculo_ai_set_key_smart : R.string.oculo_ai_key_title);
         render("home");
     }
 
@@ -119,12 +129,15 @@ public final class OculoAiKeyActivity extends MotherActivity {
         mWhy.setVisibility(pairing ? View.GONE : View.VISIBLE);
         mPairBox.setVisibility(pairing ? View.VISIBLE : View.GONE);
         mWhere.setVisibility(View.GONE);
+        if ("home".equals(state)) {
+            mProvider = OculoAi.slotProvider(this, mSlot); // the saved key's service (null when none)
+        }
+        showProvider();
         mBusy.setVisibility("verifying".equals(state) ? View.VISIBLE : View.GONE);
-        mBusyText.setText(getString(R.string.oculo_ai_key_verifying, mProvider.displayName()));
+        mBusyText.setText(mProvider != null ? getString(R.string.oculo_ai_key_verifying, mProvider.displayName()) : "");
         CharSequence msg = "";
         mActs.removeAllViews();
-        String name = mProvider.id();
-        String p = mProvider.displayName();
+        String p = mProvider != null ? mProvider.displayName() : "";
         switch (state) {
             case "home": {
                 if (Build.VERSION.SDK_INT < 23) {
@@ -132,69 +145,93 @@ public final class OculoAiKeyActivity extends MotherActivity {
                     act("back", R.string.oculo_ai_act_back);
                     break;
                 }
-                OculoAiKeys.State st = OculoAiKeys.state(this, name);
-                String hint = st == OculoAiKeys.State.SAVED || st == OculoAiKeys.State.REFUSED ? OculoAiKeys.hint(this, name) : null;
+                OculoAiKeys.State st = OculoAi.keyState(this, mSlot);
+                if (mProvider == null && (st == OculoAiKeys.State.SAVED || st == OculoAiKeys.State.REFUSED)) {
+                    st = OculoAiKeys.State.LOST; // a key without its service: ask for it again
+                }
+                String hint = st == OculoAiKeys.State.SAVED || st == OculoAiKeys.State.REFUSED ? OculoAi.keyHint(this, mSlot) : null;
                 switch (st) {
                     case SAVED:
-                        msg = msg(getString(R.string.oculo_ai_key_saved, p, hint), mNote != null ? mNote : getString(R.string.oculo_ai_key_saved_why));
-                        act("pair", R.string.oculo_ai_act_replace);
+                        msg = msg(getString(R.string.oculo_ai_key_saved, p, hint), mNote != null ? mNote : savedWhy());
+                        act("choose", R.string.oculo_ai_act_replace);
                         act("check", R.string.oculo_ai_act_check);
                         act("remove", R.string.oculo_ai_act_remove);
                         act("back", R.string.oculo_ai_act_back);
                         break;
                     case REFUSED:
                         msg = msg(getString(R.string.oculo_ai_key_refused, p, hint), mNote != null ? mNote : getString(R.string.oculo_ai_key_refused_why));
-                        act("pair", R.string.oculo_ai_act_replace);
+                        act("choose", R.string.oculo_ai_act_replace);
                         act("check", R.string.oculo_ai_act_check);
                         act("remove", R.string.oculo_ai_act_remove);
                         act("back", R.string.oculo_ai_act_back);
                         break;
                     case LOST:
                         msg = msg(getString(R.string.oculo_ai_key_lost), getString(R.string.oculo_ai_key_lost_why));
-                        mWhere.setVisibility(View.VISIBLE);
-                        act("pair", R.string.oculo_ai_act_add);
+                        act("choose", R.string.oculo_ai_act_add);
                         act("back", R.string.oculo_ai_act_back);
                         break;
                     default:
                         msg = mNote != null ? mNote : getString(R.string.oculo_ai_key_none); // « Key removed. » after a removal
-                        mWhere.setVisibility(View.VISIBLE);
-                        act("pair", R.string.oculo_ai_act_add);
+                        act("choose", R.string.oculo_ai_act_add);
                         act("back", R.string.oculo_ai_act_back);
                         break;
                 }
                 mNote = null;
                 break;
             }
+            case "choose": {
+                // One pill per service (the voice key: only those that can hear), the focused one explained below.
+                // Replacing a key: its service first, so OK keeps it.
+                msg = getString(mSlot == OculoAiSlot.VOICE ? R.string.oculo_ai_key_choose_voice : R.string.oculo_ai_key_choose);
+                List<OculoAiProvider> list = new ArrayList<>(mSlot == OculoAiSlot.VOICE ? OculoAi.speechProviders() : OculoAi.providers());
+                OculoAiProvider current = OculoAi.slotProvider(this, mSlot);
+                if (current != null && list.remove(current)) {
+                    list.add(0, current);
+                }
+                for (OculoAiProvider one : list) {
+                    Button b = act("pair:" + one.id(), one.displayName());
+                    b.setOnFocusChangeListener((v, has) -> {
+                        if (has) {
+                            mWhere.setText(about(one));
+                        }
+                    });
+                }
+                act("home", R.string.oculo_ai_act_back);
+                mWhere.setText(about(list.get(0)));
+                mWhere.setVisibility(View.VISIBLE);
+                break;
+            }
             case "pairing":
                 act("back", R.string.oculo_ai_act_back);
                 break;
             case "done":
-                msg = msg(getString(R.string.oculo_ai_key_done), getString(R.string.oculo_ai_key_done_why, p, mSavedHint != null ? mSavedHint : "…"));
+                msg = msg(getString(R.string.oculo_ai_key_done), doneWhy(p));
                 act("close", R.string.oculo_ai_act_done);
                 break;
             case "expired":
                 msg = msg(getString(R.string.oculo_ai_key_expired), getString(R.string.oculo_ai_key_expired_why));
-                act("pair", R.string.oculo_ai_act_new_code);
+                act("pair:" + pid(), R.string.oculo_ai_act_new_code);
                 act("home", R.string.oculo_ai_act_back);
                 break;
             case "locked":
                 msg = msg(getString(R.string.oculo_ai_key_locked), getString(R.string.oculo_ai_key_locked_why));
-                act("pair", R.string.oculo_ai_act_new_code);
+                act("pair:" + pid(), R.string.oculo_ai_act_new_code);
                 act("home", R.string.oculo_ai_act_back);
                 break;
             case "nonet":
                 msg = msg(getString(R.string.oculo_ai_key_no_network), getString(R.string.oculo_ai_key_no_network_why));
-                act("pair", R.string.oculo_ai_act_retry);
+                act("pair:" + pid(), R.string.oculo_ai_act_retry);
                 act("home", R.string.oculo_ai_act_back);
                 break;
             case "error":
                 msg = msg(getString(R.string.oculo_ai_key_error), getString(R.string.oculo_ai_key_error_why));
-                act("pair", R.string.oculo_ai_act_retry);
+                act("pair:" + pid(), R.string.oculo_ai_act_retry);
                 act("home", R.string.oculo_ai_act_back);
                 break;
             case "confirm":
                 // « Keep it » first and focused: Remove is never the default
-                msg = msg(getString(R.string.oculo_ai_key_confirm), getString(R.string.oculo_ai_key_confirm_why));
+                msg = msg(getString(R.string.oculo_ai_key_confirm), getString(mSlot == OculoAiSlot.VOICE
+                        ? R.string.oculo_ai_key_confirm_why_voice : R.string.oculo_ai_key_confirm_why));
                 act("home", R.string.oculo_ai_act_keep);
                 act("remove!", R.string.oculo_ai_act_remove_yes);
                 break;
@@ -206,16 +243,96 @@ public final class OculoAiKeyActivity extends MotherActivity {
         }
         mMsg.setText(msg);
         mMsg.setVisibility(msg.length() > 0 ? View.VISIBLE : View.GONE);
-        if (mActs.getChildCount() > 0) {
-            mActs.getChildAt(0).requestFocus();
+        focusFirst();
+        OculoAi.log("key screen: %s %s", mSlot.id, state);
+    }
+
+    /**
+     * The primary action takes the focus (« Add a key » with no key, never « Back »), now and once laid out: on the
+     * first frame the window may not have handed focus to the content yet.
+     */
+    private void focusFirst() {
+        if (mActs.getChildCount() == 0) {
+            return;
         }
-        OculoAi.log("key screen: %s", state);
+        final View first = mActs.getChildAt(0);
+        first.requestFocus();
+        mActs.post(() -> {
+            if (first.getParent() == mActs && mActs.indexOfChild(first) == 0 && !first.isFocused()) {
+                first.requestFocus();
+            }
+        });
+    }
+
+    private String pid() {
+        return mProvider != null ? mProvider.id() : "";
+    }
+
+    /** The chip next to the title: the service, once known. */
+    private void showProvider() {
+        mChip.setText(mProvider != null ? mProvider.displayName() : "");
+        mChip.setVisibility(mProvider != null ? View.VISIBLE : View.GONE);
+        CharSequence why = getString(mSlot == OculoAiSlot.VOICE ? R.string.oculo_ai_key_why_voice : R.string.oculo_ai_key_why_all);
+        why = why + " " + (mProvider != null ? getString(mProvider.hasFreeTier() ? R.string.oculo_ai_key_billed_free
+                : R.string.oculo_ai_key_billed, mProvider.accountName()) : getString(R.string.oculo_ai_key_billed_any));
+        mWhy.setText(why);
+    }
+
+    /** What a service does in Oculo, and where its key is made (under the pills of « choose »). */
+    private CharSequence about(OculoAiProvider p) {
+        int res;
+        switch (p.id()) {
+            case "openai":
+                res = R.string.oculo_ai_about_openai;
+                break;
+            case "anthropic":
+                res = R.string.oculo_ai_about_anthropic;
+                break;
+            case "openrouter":
+                res = R.string.oculo_ai_about_openrouter;
+                break;
+            default:
+                res = R.string.oculo_ai_about_gemini;
+                break;
+        }
+        String text = getString(res);
+        return mSlot == OculoAiSlot.VOICE ? text + "\n" + getString(R.string.oculo_ai_key_choose_voice_note) : text;
+    }
+
+    /** Under « Key saved »: kept encrypted; and, when this service cannot hear and nothing else does, that the voice stays on Android. */
+    private String savedWhy() {
+        String base = getString(R.string.oculo_ai_key_saved_why);
+        if (mProvider != null && !mProvider.hasSpeechToText() && mSlot == OculoAiSlot.MAIN && OculoAi.speechCandidate(this) == null) {
+            return base + " " + getString(R.string.oculo_ai_key_no_voice, mProvider.displayName());
+        }
+        return base;
+    }
+
+    private String doneWhy(String p) {
+        String hint = mSavedHint != null ? mSavedHint : "…";
+        if (mSlot == OculoAiSlot.VOICE) {
+            return getString(R.string.oculo_ai_key_done_why_voice, p, hint);
+        }
+        if (mProvider != null && !mProvider.hasSpeechToText() && OculoAi.speechCandidate(this) == null) {
+            return getString(R.string.oculo_ai_key_done_why_smart, p, hint);
+        }
+        return getString(R.string.oculo_ai_key_done_why, p, hint);
     }
 
     private void onAct(String k) {
+        if (k.startsWith("pair:")) {
+            OculoAiProvider chosen = OculoAi.provider(k.substring(5));
+            if (chosen == null) {
+                render("choose");
+                return;
+            }
+            mProvider = chosen;
+            startPairing();
+            return;
+        }
         switch (k) {
-            case "pair":
-                startPairing();
+            case "choose":
+                render("choose");
                 break;
             case "check":
                 verify();
@@ -224,7 +341,7 @@ public final class OculoAiKeyActivity extends MotherActivity {
                 render("confirm");
                 break;
             case "remove!":
-                OculoAiKeys.remove(this, mProvider.id());
+                OculoAi.removeKey(this, mSlot);
                 mNote = getString(R.string.oculo_ai_key_removed);
                 render("home");
                 break;
@@ -243,6 +360,8 @@ public final class OculoAiKeyActivity extends MotherActivity {
     public void onBackPressed() {
         if ("home".equals(mState) || "done".equals(mState)) {
             super.onBackPressed();
+        } else if ("pairing".equals(mState)) {
+            render("choose"); // back to the services, the QR code was for this one
         } else {
             render("home");
         }
@@ -281,15 +400,17 @@ public final class OculoAiKeyActivity extends MotherActivity {
         }
         final int gen = ++mGen;
         try {
-            KeyPairing p = KeyPairing.create(mProvider.id(), new SecureRandom(), System.currentTimeMillis());
-            byte[] page = PairPage.build(this, p, OculoAi.appLang(this), mProvider.displayName(), mProvider.keyPageUrl(), mProvider.keyPageLabel());
+            KeyPairing p = KeyPairing.create(mSlot.id, new SecureRandom(), System.currentTimeMillis());
+            String lang = OculoAi.appLang(this);
+            byte[] page = PairPage.build(this, p, lang, PairPage.config(p, lang, mProvider.displayName(), mProvider.keyPageUrl(),
+                    mProvider.keyPageLabel(), mProvider.id(), mProvider.keyPrefix(), mProvider.hasFreeTier(), mSlot == OculoAiSlot.VOICE));
             mServer = PairingServer.start(lan, p, page, this::accept, new Events(gen));
             String url = mServer.url();
             mAddress.setText(url.replaceAll("/$", ""));
             mCode.setText(p.displayCode());
             setQr(url + "#" + p.code());
             sPairingInfo = "url=" + url + " code=" + p.code() + " session=" + p.session() + " pub=" + p.publicKey()
-                    + " name=" + p.name() + " expires=" + p.expiresAt();
+                    + " name=" + p.name() + " provider=" + mProvider.id() + " expires=" + p.expiresAt();
             OculoAi.log("keys: pairing open on %s (code shown on screen and to adb only)", url);
         } catch (Exception e) {
             OculoAi.log("keys: pairing failed (%s)", e.getClass().getSimpleName());
@@ -298,6 +419,7 @@ public final class OculoAiKeyActivity extends MotherActivity {
             return;
         }
         render("pairing");
+        mWhere.setVisibility(View.GONE);
         setWait(getString(R.string.oculo_ai_key_wait), true);
         setStatus(null);
         mWifi.setText(R.string.oculo_ai_key_wifi);
@@ -317,15 +439,20 @@ public final class OculoAiKeyActivity extends MotherActivity {
 
     /** The server's sink (its thread): the provider's check, then the encrypted store. */
     private String accept(String name, String key) {
-        OculoAiProvider.Check r = mProvider.checkKey(OculoAi.baseUrl(this, mProvider), key);
-        OculoAi.log("keys: %s check -> %s", mProvider.id(), r);
+        OculoAiProvider provider = mProvider;
+        OculoAiSlot slot = OculoAiSlot.of(name);
+        if (provider == null || slot != mSlot) {
+            return "store";
+        }
+        OculoAiProvider.Check r = provider.checkKey(OculoAi.baseUrl(this, provider), key);
+        OculoAi.log("keys: %s check -> %s (%s slot)", provider.id(), r, slot.id);
         if (r == OculoAiProvider.Check.REFUSED) {
             return "refused";
         }
         if (r == OculoAiProvider.Check.NETWORK) {
             return "network";
         }
-        return OculoAiKeys.put(getApplicationContext(), name, key) ? null : "store";
+        return OculoAi.putKey(getApplicationContext(), slot, provider, key) ? null : "store";
     }
 
     /** Server events, moved to the main thread; dropped when that server is no longer the current one. */
@@ -402,27 +529,29 @@ public final class OculoAiKeyActivity extends MotherActivity {
     // ------------------------------------------------------------------ check a saved key
 
     private void verify() {
-        final String key = OculoAiKeys.get(this, mProvider.id());
-        if (key == null) {
+        final OculoAi.Binding binding = OculoAi.binding(this, mSlot);
+        if (binding == null) {
             render("home");
             return;
         }
+        final String key = OculoAi.apiKey(this, binding);
         render("verifying");
         final android.content.Context app = getApplicationContext();
-        final String base = OculoAi.baseUrl(this, mProvider);
+        final OculoAiProvider provider = binding.provider;
+        final String base = OculoAi.baseUrl(this, provider);
         new Thread(() -> {
-            OculoAiProvider.Check r = mProvider.checkKey(base, key);
-            OculoAi.log("keys: %s check -> %s", mProvider.id(), r);
+            OculoAiProvider.Check r = provider.checkKey(base, key);
+            OculoAi.log("keys: %s check -> %s (%s slot)", provider.id(), r, binding.slot.id);
             if (r != OculoAiProvider.Check.NETWORK) {
-                OculoAi.markRefused(app, mProvider, r == OculoAiProvider.Check.REFUSED);
+                OculoAi.markRefused(app, binding, r == OculoAiProvider.Check.REFUSED);
             }
             final String hint = KeyBox.hint(key);
             mMain.post(() -> {
                 if (!"verifying".equals(mState) || isFinishing()) {
                     return;
                 }
-                mNote = r == OculoAiProvider.Check.OK ? getString(R.string.oculo_ai_key_verified, mProvider.displayName(), hint)
-                        : r == OculoAiProvider.Check.NETWORK ? getString(R.string.oculo_ai_key_verify_network, mProvider.displayName()) : null;
+                mNote = r == OculoAiProvider.Check.OK ? getString(R.string.oculo_ai_key_verified, provider.displayName(), hint)
+                        : r == OculoAiProvider.Check.NETWORK ? getString(R.string.oculo_ai_key_verify_network, provider.displayName()) : null;
                 render("home");
             });
         }, "oculo-key-check").start();
@@ -471,7 +600,11 @@ public final class OculoAiKeyActivity extends MotherActivity {
     }
 
     /** One action: the first is a filled pill, the others text buttons (white pill when focused), as on sign-in. */
-    private void act(String k, int label) {
+    private Button act(String k, int label) {
+        return act(k, getString(label));
+    }
+
+    private Button act(String k, CharSequence label) {
         boolean primary = mActs.getChildCount() == 0;
         Button b = new Button(this);
         b.setText(label);
@@ -506,6 +639,7 @@ public final class OculoAiKeyActivity extends MotherActivity {
         b.setNextFocusUpId(b.getId());
         b.setNextFocusDownId(b.getId());
         mActs.addView(b, lp);
+        return b;
     }
 
     // ------------------------------------------------------------------ lifetime

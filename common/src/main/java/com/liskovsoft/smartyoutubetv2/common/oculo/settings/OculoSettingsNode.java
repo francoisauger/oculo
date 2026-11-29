@@ -69,6 +69,13 @@ public final class OculoSettingsNode {
         return node;
     }
 
+    /** The same row, shown only in advanced mode (0.16.0, OculoAiSettings). */
+    public OculoSettingsNode asAdvanced() {
+        OculoSettingsNode node = new OculoSettingsNode(kind, key, title, summary, item, category, children, true);
+        node.valueText = valueText;
+        return node;
+    }
+
     /** A value list (radio). */
     public static OculoSettingsNode choice(String key, CharSequence title, @Nullable CharSequence summary, OptionCategory category) {
         return new OculoSettingsNode(CHOICE, key, title, summary, null, category, null, false);

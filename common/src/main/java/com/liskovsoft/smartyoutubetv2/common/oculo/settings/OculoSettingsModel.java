@@ -61,6 +61,8 @@ public final class OculoSettingsModel {
         public final int titleRes;
         public final List<OculoSettingsNode> simple = new ArrayList<>();
         public final List<OculoSettingsNode> advanced = new ArrayList<>();
+        /** Text under the category's title in the pane (0.16.0: AI's short explanation), or null. */
+        @Nullable public CharSequence description;
 
         Tile(int index, int titleRes) {
             this.index = index;
@@ -72,9 +74,10 @@ public final class OculoSettingsModel {
         }
     }
 
-    public static final String[] TILE_IDS = {"play", "av", "home", "acct", "filt", "remote", "sys", "adv"};
+    public static final String[] TILE_IDS = {"play", "av", "home", "acct", "filt", "remote", "ai", "sys", "adv"};
     public static final int[] TILE_TITLES = {R.string.oculo_tile_play, R.string.oculo_tile_av, R.string.oculo_tile_home,
-            R.string.oculo_tile_acct, R.string.oculo_tile_filt, R.string.oculo_tile_remote, R.string.oculo_tile_sys, R.string.oculo_tile_adv};
+            R.string.oculo_tile_acct, R.string.oculo_tile_filt, R.string.oculo_tile_remote, R.string.oculo_tile_ai, R.string.oculo_tile_sys,
+            R.string.oculo_tile_adv};
 
     /** One-line summaries of the simple rows: {label, summary}. */
     private static final int[][] SUMMARIES = {
@@ -184,7 +187,10 @@ public final class OculoSettingsModel {
         List<Tile> result = new ArrayList<>();
 
         for (Tile tile : mTiles) {
-            if (tile.index != OculoSettingsMap.T_ADV || mAdvancedMode) {
+            // Advanced: advanced mode only; AI (0.16.0): only when the feature is on (it then always has its key row)
+            boolean hidden = tile.index == OculoSettingsMap.T_ADV ? !mAdvancedMode
+                    : tile.index == OculoSettingsMap.T_AI && tile.simple.isEmpty() && tile.advanced.isEmpty();
+            if (!hidden) {
                 result.add(tile);
             }
         }
@@ -778,7 +784,11 @@ public final class OculoSettingsModel {
 
         // System: « Advanced mode » and « About Oculo » at the end of the simple rows
         Tile sys = mTiles.get(OculoSettingsMap.T_SYS);
-        com.liskovsoft.smartyoutubetv2.common.oculo.ai.OculoAiSettings.addRows(c, sys.simple); // 0.15.0: AI key, voice, smart search
+        // AI (0.16.0, in System in 0.15.0): keys, smart search, voice, one key or two; the OpenRouter model in advanced mode
+        Tile ai = mTiles.get(OculoSettingsMap.T_AI);
+        com.liskovsoft.smartyoutubetv2.common.oculo.ai.OculoAiSettings.addRows(c, ai.simple);
+        com.liskovsoft.smartyoutubetv2.common.oculo.ai.OculoAiSettings.addAdvancedRows(c, ai.advanced);
+        ai.description = com.liskovsoft.smartyoutubetv2.common.oculo.ai.OculoAiSettings.description(c);
         OculoData data = OculoData.instance(c);
         sys.simple.add(new OculoSettingsNode(OculoSettingsNode.SWITCH, name(R.string.oculo_set_advanced_mode),
                 str(R.string.oculo_set_advanced_mode), str(R.string.oculo_set_advanced_mode_desc),

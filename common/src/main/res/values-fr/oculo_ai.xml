@@ -2,7 +2,6 @@
 <!-- Oculo (0.15.0): optional AI key, voice and smart search (OCULO.md « AI key, voice and smart search »). -->
 <resources>
     <string name="oculo_ai_set_key">Clé d’IA</string>
-    <string name="oculo_ai_sum_key">Facultatif : ta propre clé pour la voix et la recherche intelligente.</string>
     <string name="oculo_ai_val_none">Aucune clé</string>
     <string name="oculo_ai_val_key">%1$s · %2$s</string>
     <string name="oculo_ai_val_refused">%1$s · refusée</string>
@@ -13,8 +12,6 @@
     <string name="oculo_ai_set_smart">Recherche intelligente</string>
     <string name="oculo_ai_sum_smart">Les demandes en phrases, comprises par l’IA.</string>
     <string name="oculo_ai_key_title">Clé d’IA</string>
-    <string name="oculo_ai_key_provider">Service : %1$s</string>
-    <string name="oculo_ai_key_why">Facultatif. Avec ta propre clé %1$s, Oculo entend mieux tes recherches vocales et comprend les demandes en phrases, comme « trouve-moi la bande-annonce du dernier film de l’acteur principal d’Indiana Jones ». C’est ta clé : les appels sont facturés à ton compte %2$s (l’offre gratuite suffit d’habitude).</string>
     <string name="oculo_ai_key_step1">1. Sur ton téléphone, scanne le code QR ou ouvre</string>
     <string name="oculo_ai_key_step2">2. Entre ce code si la page le demande</string>
     <string name="oculo_ai_key_step3">3. Colle ta clé et envoie-la à la télé</string>
@@ -29,7 +26,6 @@
     <string name="oculo_ai_key_rejected_format">Ça ne ressemble pas à une clé. Copie-la de nouveau, au complet.</string>
     <string name="oculo_ai_key_rejected_store">La télé n’a pas pu ranger la clé. Réessaie.</string>
     <string name="oculo_ai_key_none">Aucune clé pour l’instant.</string>
-    <string name="oculo_ai_key_where">Crée une clé sur %1$s</string>
     <string name="oculo_ai_key_saved">Clé enregistrée : %1$s %2$s</string>
     <string name="oculo_ai_key_saved_why">Gardée chiffrée sur cette télé. Seuls ses 4 derniers caractères sont affichés.</string>
     <string name="oculo_ai_key_refused">%1$s a refusé la clé %2$s</string>
@@ -85,4 +81,39 @@
     <string name="oculo_ai_why_offline">pas de réseau</string>
     <string name="oculo_ai_why_service">le service a eu un problème</string>
     <string name="oculo_ai_why_other">réponse inattendue</string>
+    <!-- 0.16.0 : Réglages › IA, deux emplacements de clé, quatre services -->
+    <string name="oculo_ai_tile_desc">Facultatif : ta propre clé Gemini, OpenAI, Anthropic ou OpenRouter. Demande tes vidéos en phrases, comme « le dernier film de l’acteur d’Indiana Jones », et laisse l’IA entendre ta voix.</string>
+    <string name="oculo_ai_sum_key_none">Gemini, OpenAI, Anthropic ou OpenRouter. Une seule clé fait tout.</string>
+    <string name="oculo_ai_sum_key_all">Pour la recherche intelligente et la voix.</string>
+    <string name="oculo_ai_set_key_smart">Clé de la recherche intelligente</string>
+    <string name="oculo_ai_sum_key_smart">Pour la recherche intelligente.</string>
+    <string name="oculo_ai_set_split">Une autre clé pour la voix</string>
+    <string name="oculo_ai_sum_split">Une deuxième clé, seulement pour le micro de la recherche.</string>
+    <string name="oculo_ai_set_voice_key">Clé de la voix</string>
+    <string name="oculo_ai_sum_voice_key">Écoute le micro de la recherche : Gemini, OpenAI ou OpenRouter.</string>
+    <string name="oculo_ai_sum_voice_slot">Qui écoute le micro de la recherche (la clé de la voix).</string>
+    <string name="oculo_ai_sum_voice_cannot">%1$s n’entend pas la voix : la reconnaissance d’Android est utilisée. OK pour ajouter une clé de la voix.</string>
+    <string name="oculo_ai_sum_voice_needs_key">La reconnaissance d’Android, tant que la clé de la voix n’est pas ajoutée. OK pour l’ajouter.</string>
+    <string name="oculo_ai_set_openrouter_model">Modèle OpenRouter</string>
+    <string name="oculo_ai_sum_openrouter_model">Pour la recherche intelligente. Vide : %1$s.</string>
+    <string name="oculo_ai_val_default">Par défaut</string>
+    <string name="oculo_ai_openrouter_model_hint">Par exemple google/gemini-3.8-flash (openrouter.ai/models)</string>
+    <string name="oculo_ai_openrouter_model_bad">Ça ne ressemble pas à un identifiant de modèle : retour au modèle par défaut.</string>
+    <string name="oculo_ai_key_title_voice">Clé de la voix</string>
+    <string name="oculo_ai_key_why_all">Facultatif. Avec ta propre clé, Oculo comprend les demandes en phrases, comme « trouve-moi la bande-annonce du dernier film de l’acteur principal d’Indiana Jones », et peut entendre tes recherches vocales.</string>
+    <string name="oculo_ai_key_billed_any">C’est ta clé : les appels sont facturés à ton compte auprès du service que tu choisis.</string>
+    <string name="oculo_ai_key_why_voice">Cette clé écoute seulement le micro de la recherche. La recherche intelligente garde la clé principale.</string>
+    <string name="oculo_ai_key_billed">C’est ta clé : les appels sont facturés à ton compte %1$s.</string>
+    <string name="oculo_ai_key_billed_free">C’est ta clé : les appels sont facturés à ton compte %1$s (l’offre gratuite suffit d’habitude).</string>
+    <string name="oculo_ai_key_choose">De quel service vient ta clé ?</string>
+    <string name="oculo_ai_key_choose_voice">Quel service écoute ta voix ?</string>
+    <string name="oculo_ai_key_choose_voice_note">Anthropic n’entend pas la voix : il n’est pas proposé pour la clé de la voix.</string>
+    <string name="oculo_ai_about_gemini">Gemini de Google : recherche intelligente avec la recherche Google, et la voix. L’offre gratuite suffit d’habitude pour une télé. Clé sur aistudio.google.com/apikey</string>
+    <string name="oculo_ai_about_openai">OpenAI : recherche intelligente avec recherche sur le web, et la voix (gpt-transcribe). Clé sur platform.openai.com/api-keys</string>
+    <string name="oculo_ai_about_anthropic">Claude d’Anthropic : recherche intelligente avec recherche sur le web. Pas de voix : le micro reste sur Android, ou prends une autre clé pour la voix. Clé sur platform.claude.com/settings/keys</string>
+    <string name="oculo_ai_about_openrouter">OpenRouter : une seule clé pour les modèles de plusieurs compagnies. Recherche intelligente avec recherche sur le web, et la voix. Clé sur openrouter.ai/keys</string>
+    <string name="oculo_ai_key_no_voice">%1$s n’entend pas la voix : les recherches vocales passent par la reconnaissance d’Android, ou par une autre clé pour la voix.</string>
+    <string name="oculo_ai_key_done_why_smart">%1$s accepte la clé %2$s. La recherche intelligente l’utilise maintenant ; la voix reste sur la reconnaissance d’Android.</string>
+    <string name="oculo_ai_key_done_why_voice">%1$s accepte la clé %2$s. La recherche vocale l’utilise maintenant.</string>
+    <string name="oculo_ai_key_confirm_why_voice">La recherche vocale revient à la clé principale, ou à la reconnaissance d’Android.</string>
 </resources>

@@ -3,18 +3,20 @@ package com.liskovsoft.smartyoutubetv2.common.oculo.ai;
 import androidx.annotation.Nullable;
 
 /**
- * Oculo (0.15.0): one AI service the user can bring a key for. Gemini is the only one implemented
- * ({@code gemini/GeminiProvider}); Anthropic and OpenAI are planned and fit the same shape:
+ * Oculo (0.15.0, several providers since 0.16.0): one AI service the user can bring a key for: Gemini, OpenAI,
+ * Anthropic, OpenRouter ({@link OculoAi#providers()}, OCULO.md « AI key, voice and smart search » › « Adding a
+ * provider »).
  * <ul>
- * <li>{@link #id()}: stable, lower case, also the file name of the encrypted key ({@link OculoAiKeys}): "gemini",
- * later "anthropic", "openai";</li>
- * <li>{@link #checkKey}: one free call that tells whether a key works (Gemini: the model list);</li>
- * <li>{@link #smartSearch}: a natural-language request to one YouTube search (with web search when the service has it);</li>
- * <li>{@link #hasSpeechToText()} / {@link #transcribe}: optional. Gemini and OpenAI have it, Anthropic does not, so with
- * only an Anthropic key the voice stays on Android's recognizer.</li>
+ * <li>{@link #id()}: stable, lower case: "gemini", "openai", "anthropic", "openrouter" (stored with a key slot, logged);</li>
+ * <li>{@link #checkKey}: one call that costs nothing and tells whether a key works;</li>
+ * <li>{@link #smartSearch}: a natural-language request to one YouTube search, with the service's web search;</li>
+ * <li>{@link #hasSpeechToText()} / {@link #transcribe}: optional (Anthropic has none).</li>
  * </ul>
- * Every method that calls the network is blocking: call it from a worker thread. The key is handed in by
- * {@link OculoAi} (the one place that reads it) and must only travel in a request header, never in a URL or a log.
+ * Model ids: {@link #smartSearchModel()} and {@link #speechModel()} are the defaults, in one place per provider;
+ * {@link OculoAiModels} may replace them (local.properties, the debug file, OpenRouter's own model setting) and hands
+ * the model to each call. Every method that calls the network is blocking: call it from a worker thread. The key is
+ * handed in by {@link OculoAi} (the one place that reads it) and travels in a request header only, never in a URL or
+ * a log.
  */
 public abstract class OculoAiProvider {
     public enum Check {
@@ -40,35 +42,57 @@ public abstract class OculoAiProvider {
     /** The same, short, for the screen: "aistudio.google.com/apikey". */
     public abstract String keyPageLabel();
 
+    /** True when a free tier usually covers a TV's use (Gemini): the screens then say so. */
+    public boolean hasFreeTier() {
+        return false;
+    }
+
+    /**
+     * What this service's keys start with, for a hint on the phone page only (never a refusal): "AIza" for Google,
+     * "sk-ant-" for Anthropic, "sk-or-" for OpenRouter, "sk-" for OpenAI. Kept in step with {@code PREFIXES} in pair.html.
+     */
+    public abstract String keyPrefix();
+
     /** Does this key work? One call that costs nothing. */
     public abstract Check checkKey(String baseUrl, String key);
 
     /** The API's base URL ({@link OculoAi#baseUrl} may replace it in a debug build, for a local stub). */
     public abstract String defaultBaseUrl();
 
-    /** The model a smart search uses (logged). */
+    /** The default model of a smart search. */
     public abstract String smartSearchModel();
 
     /**
      * A request in natural language (« trouve-moi la bande-annonce du dernier film de l'acteur principal d'Indiana
      * Jones ») to one YouTube search. {@code appLang} = the app's language ("fr", "en"…), {@code today} = "2026-11-28".
      */
-    public abstract OculoSmartResult smartSearch(String baseUrl, String key, String query, String appLang, String today, int deadlineMs)
-            throws OculoAiFailure;
+    public abstract OculoSmartResult smartSearch(String baseUrl, String key, String model, String query, String appLang, String today,
+                                                 int deadlineMs) throws OculoAiFailure;
+
+    /** The same with the default model. */
+    public final OculoSmartResult smartSearch(String baseUrl, String key, String query, String appLang, String today, int deadlineMs)
+            throws OculoAiFailure {
+        return smartSearch(baseUrl, key, smartSearchModel(), query, appLang, today, deadlineMs);
+    }
 
     public boolean hasSpeechToText() {
         return false;
     }
 
-    /** The model speech-to-text uses (logged), or null. */
+    /** The default speech-to-text model, or null. */
     @Nullable
     public String speechModel() {
         return null;
     }
 
     /** One spoken request (16 kHz mono 16-bit WAV) to its words; empty when nothing intelligible was said. */
-    public Transcript transcribe(String baseUrl, String key, byte[] wav, String appLang, int deadlineMs) throws OculoAiFailure {
+    public Transcript transcribe(String baseUrl, String key, String model, byte[] wav, String appLang, int deadlineMs) throws OculoAiFailure {
         throw new OculoAiFailure(OculoAiFailure.Kind.UNSUPPORTED, 0, displayName() + " has no speech-to-text");
+    }
+
+    /** The same with the default model. */
+    public final Transcript transcribe(String baseUrl, String key, byte[] wav, String appLang, int deadlineMs) throws OculoAiFailure {
+        return transcribe(baseUrl, key, speechModel(), wav, appLang, deadlineMs);
     }
 
     /** A transcription and what it cost (for the one log line). */

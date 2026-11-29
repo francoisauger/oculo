@@ -27,6 +27,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.oculo.ai.OculoAi;
 import com.liskovsoft.smartyoutubetv2.common.oculo.ai.OculoAiFailure;
+import com.liskovsoft.smartyoutubetv2.common.oculo.ai.OculoAiModels;
 import com.liskovsoft.smartyoutubetv2.common.oculo.ai.OculoAiProvider;
 import com.liskovsoft.smartyoutubetv2.common.oculo.ai.OculoSmartQuery;
 import com.liskovsoft.smartyoutubetv2.common.oculo.ai.OculoSmartResult;
@@ -40,7 +41,7 @@ import java.util.Locale;
 /**
  * Oculo (0.15.0): smart search (OCULO.md « AI key, voice and smart search »). When a search, typed or spoken, looks
  * like a request in plain words ({@link OculoSmartQuery}) and the user has a key with « Smart search » on, the request
- * goes to the provider (Gemini with Google Search) which returns the YouTube search to run and one line saying what it
+ * goes to the main key's provider (with its web search) which returns the YouTube search to run and one line saying what it
  * understood; Oculo then runs the normal YouTube search with that query. Plain keywords go straight to YouTube.
  * <p>
  * On screen, a line under the search bar: while it thinks, a spinner and « Understanding your request… »; then
@@ -189,8 +190,8 @@ public final class OculoSmartSearch {
      */
     public boolean onSearch(String query) {
         Context c = mLine.getContext();
-        OculoAiProvider provider = OculoAi.active(c);
-        if (provider == null || !OculoAi.isSmartSearchOn(c) || !OculoSmartQuery.looksNatural(query)) {
+        final OculoAi.Binding binding = OculoAi.smartBinding(c);
+        if (binding == null || !OculoAi.isSmartSearchOn(c) || !OculoSmartQuery.looksNatural(query)) {
             if (!TextUtils.equals(query, mOriginal) || mResult == null) {
                 hide();
             }
@@ -203,14 +204,16 @@ public final class OculoSmartSearch {
         mPreferDone = false;
         showThinking();
         final Context app = c.getApplicationContext();
-        final String key = OculoAi.apiKey(app, provider);
+        final OculoAiProvider provider = binding.provider;
+        final String key = OculoAi.apiKey(app, binding);
         final String base = OculoAi.baseUrl(app, provider);
+        final String model = OculoAiModels.smart(app, provider);
         final String lang = OculoAi.appLang(c);
         final String today = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new Date());
         final Runnable timeout = () -> {
             if (token == mToken && mResult == null && !mLiteral) {
                 mToken++;
-                OculoAi.log("smart: %s %s no answer within %d ms: exact words", provider.id(), provider.smartSearchModel(), DEADLINE_MS);
+                OculoAi.log("smart: %s %s no answer within %d ms: exact words", provider.id(), model, DEADLINE_MS);
                 failed(c.getString(R.string.oculo_ai_why_timeout));
             }
         };
@@ -220,18 +223,18 @@ public final class OculoSmartSearch {
             OculoSmartResult r = null;
             OculoAiFailure fail = null;
             try {
-                r = provider.smartSearch(base, key, query, lang, today, DEADLINE_MS);
+                r = provider.smartSearch(base, key, model, query, lang, today, DEADLINE_MS);
             } catch (OculoAiFailure f) {
                 fail = f;
             }
             long ms = SystemClock.elapsedRealtime() - t0;
             if (fail != null) {
-                OculoAi.log("smart: %s %s failed after %d ms: %s", provider.id(), provider.smartSearchModel(), ms, fail.shortReason());
+                OculoAi.log("smart: %s %s failed after %d ms: %s", provider.id(), model, ms, fail.shortReason());
                 if (fail.kind == OculoAiFailure.Kind.AUTH) {
-                    OculoAi.markRefused(app, provider, true);
+                    OculoAi.markRefused(app, binding, true);
                 }
             } else {
-                OculoAi.log("smart: %s %s %d ms (%s)%s", provider.id(), provider.smartSearchModel(), ms, r.usage,
+                OculoAi.log("smart: %s %s %d ms (%s)%s", provider.id(), model, ms, r.usage,
                         r.sameAs(query) ? ", query unchanged" : "");
             }
             final OculoSmartResult fr = r;

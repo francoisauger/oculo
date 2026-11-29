@@ -28,6 +28,15 @@ public final class PairPage {
 
     /** The page's settings: language, the session's public key and id, the key name, the provider's name and key page. */
     public static JSONObject config(KeyPairing p, String lang, String providerName, String keyUrl, String keyUrlLabel) {
+        return config(p, lang, providerName, keyUrl, keyUrlLabel, "", "", false, false);
+    }
+
+    /**
+     * The same (0.16.0) with the provider's id (« openai »: the page then warns when a pasted key looks like another
+     * service's), whether its free tier usually covers a TV, and whether this key is the one for voice only.
+     */
+    public static JSONObject config(KeyPairing p, String lang, String providerName, String keyUrl, String keyUrlLabel, String providerId,
+                                    String keyPrefix, boolean freeTier, boolean voiceSlot) {
         JSONObject o = new JSONObject();
         try {
             o.put("lang", "fr".equals(lang) ? "fr" : "en");
@@ -37,16 +46,20 @@ public final class PairPage {
             o.put("provider", providerName);
             o.put("keyUrl", keyUrl);
             o.put("keyUrlLabel", keyUrlLabel);
+            o.put("providerId", providerId);
+            o.put("keyPrefix", keyPrefix);
+            o.put("free", freeTier);
+            o.put("use", voiceSlot ? "voice" : "all");
         } catch (org.json.JSONException ignored) {
         }
         return o;
     }
 
     /** The page for this session, in the app's language ("fr" or anything else = English). */
-    public static byte[] build(Context c, KeyPairing p, String lang, String providerName, String keyUrl, String keyUrlLabel) throws IOException {
+    public static byte[] build(Context c, KeyPairing p, String lang, JSONObject config) throws IOException {
         String template = new String(asset(c, "oculo/keys/pair.html"), KeyBox.UTF_8);
         String seal = new String(asset(c, "oculo/keys/seal.js"), KeyBox.UTF_8);
-        return fill(template, seal, config(p, lang, providerName, keyUrl, keyUrlLabel)).getBytes(KeyBox.UTF_8);
+        return fill(template, seal, config).getBytes(KeyBox.UTF_8);
     }
 
     private static byte[] asset(Context c, String path) throws IOException {

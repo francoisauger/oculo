@@ -4,7 +4,6 @@
     <!-- Feature flag: false upstream, true in the flavor (oculo_config.xml) -->
     <bool name="oculo_ai">false</bool>
     <string name="oculo_ai_set_key">AI key</string>
-    <string name="oculo_ai_sum_key">Optional: your own key for voice and smart search.</string>
     <string name="oculo_ai_val_none">No key</string>
     <string name="oculo_ai_val_key">%1$s · %2$s</string>
     <string name="oculo_ai_val_refused">%1$s · refused</string>
@@ -15,8 +14,6 @@
     <string name="oculo_ai_set_smart">Smart search</string>
     <string name="oculo_ai_sum_smart">Requests in plain words, understood by the AI.</string>
     <string name="oculo_ai_key_title">AI key</string>
-    <string name="oculo_ai_key_provider">Provider: %1$s</string>
-    <string name="oculo_ai_key_why">Optional. With your own %1$s key, Oculo hears your voice searches better and understands requests in plain words, such as “find me the trailer of the latest film of the lead actor of Indiana Jones”. The key is yours: calls are billed to your %2$s account (the free tier is usually enough).</string>
     <string name="oculo_ai_key_step1">1. On your phone, scan the QR code or open</string>
     <string name="oculo_ai_key_step2">2. Enter this code if the page asks for it</string>
     <string name="oculo_ai_key_step3">3. Paste your key and send it to the TV</string>
@@ -31,7 +28,6 @@
     <string name="oculo_ai_key_rejected_format">That does not look like a key. Copy it again, all of it.</string>
     <string name="oculo_ai_key_rejected_store">The TV could not store the key. Try again.</string>
     <string name="oculo_ai_key_none">No key yet.</string>
-    <string name="oculo_ai_key_where">Create a key at %1$s</string>
     <string name="oculo_ai_key_saved">Key saved: %1$s %2$s</string>
     <string name="oculo_ai_key_saved_why">Kept encrypted on this TV. Only its last 4 characters are ever shown.</string>
     <string name="oculo_ai_key_refused">%1$s refused the key %2$s</string>
@@ -87,4 +83,39 @@
     <string name="oculo_ai_why_offline">no network</string>
     <string name="oculo_ai_why_service">the service had a problem</string>
     <string name="oculo_ai_why_other">unexpected answer</string>
+    <!-- 0.16.0: Settings › AI, two key slots, four providers -->
+    <string name="oculo_ai_tile_desc">Optional: your own Gemini, OpenAI, Anthropic or OpenRouter key. Ask for videos in plain words, like “the latest film of the lead actor of Indiana Jones”, and let the AI hear your voice.</string>
+    <string name="oculo_ai_sum_key_none">Gemini, OpenAI, Anthropic or OpenRouter. One key does everything.</string>
+    <string name="oculo_ai_sum_key_all">Used for smart search and voice.</string>
+    <string name="oculo_ai_set_key_smart">Smart search key</string>
+    <string name="oculo_ai_sum_key_smart">Used for smart search.</string>
+    <string name="oculo_ai_set_split">Use a different key for voice</string>
+    <string name="oculo_ai_sum_split">A second key, only for the search mic.</string>
+    <string name="oculo_ai_set_voice_key">Voice key</string>
+    <string name="oculo_ai_sum_voice_key">Hears the search mic: Gemini, OpenAI or OpenRouter.</string>
+    <string name="oculo_ai_sum_voice_slot">Who hears the search mic (the voice key).</string>
+    <string name="oculo_ai_sum_voice_cannot">%1$s can’t hear voice, so Android’s recognition is used. OK to add a voice key.</string>
+    <string name="oculo_ai_sum_voice_needs_key">Android’s recognition until the voice key is added. OK to add it.</string>
+    <string name="oculo_ai_set_openrouter_model">OpenRouter model</string>
+    <string name="oculo_ai_sum_openrouter_model">For smart search. Empty: %1$s.</string>
+    <string name="oculo_ai_val_default">Default</string>
+    <string name="oculo_ai_openrouter_model_hint">For example google/gemini-3.8-flash (openrouter.ai/models)</string>
+    <string name="oculo_ai_openrouter_model_bad">That doesn’t look like a model id: back to the default.</string>
+    <string name="oculo_ai_key_title_voice">Voice key</string>
+    <string name="oculo_ai_key_why_all">Optional. With your own key, Oculo understands requests in plain words, such as “find me the trailer of the latest film of the lead actor of Indiana Jones”, and can hear your voice searches.</string>
+    <string name="oculo_ai_key_billed_any">The key is yours: calls are billed to your account with the service you choose.</string>
+    <string name="oculo_ai_key_why_voice">This key only hears the search mic. Smart search keeps the main key.</string>
+    <string name="oculo_ai_key_billed">The key is yours: calls are billed to your %1$s account.</string>
+    <string name="oculo_ai_key_billed_free">The key is yours: calls are billed to your %1$s account (the free tier is usually enough).</string>
+    <string name="oculo_ai_key_choose">Which service is your key from?</string>
+    <string name="oculo_ai_key_choose_voice">Which service hears your voice?</string>
+    <string name="oculo_ai_key_choose_voice_note">Anthropic can’t hear voice, so it isn’t offered for the voice key.</string>
+    <string name="oculo_ai_about_gemini">Google’s Gemini: smart search with Google Search, and voice. A free tier usually covers a TV. Key at aistudio.google.com/apikey</string>
+    <string name="oculo_ai_about_openai">OpenAI: smart search with web search, and voice (gpt-transcribe). Key at platform.openai.com/api-keys</string>
+    <string name="oculo_ai_about_anthropic">Anthropic’s Claude: smart search with web search. No voice: the mic stays on Android, or use a different key for voice. Key at platform.claude.com/settings/keys</string>
+    <string name="oculo_ai_about_openrouter">OpenRouter: one key for models of many companies. Smart search with web search, and voice. Key at openrouter.ai/keys</string>
+    <string name="oculo_ai_key_no_voice">%1$s can’t hear voice: voice searches use Android’s recognition, or a different key for voice.</string>
+    <string name="oculo_ai_key_done_why_smart">%1$s accepts the key %2$s. Smart search now uses it; voice stays on Android’s recognition.</string>
+    <string name="oculo_ai_key_done_why_voice">%1$s accepts the key %2$s. Voice search now uses it.</string>
+    <string name="oculo_ai_key_confirm_why_voice">Voice search goes back to the main key, or to Android’s recognition.</string>
 </resources>

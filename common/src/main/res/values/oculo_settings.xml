@@ -10,6 +10,7 @@
     <string name="oculo_tile_acct">Account &amp; History</string>
     <string name="oculo_tile_filt">SponsorBlock &amp; Filters</string>
     <string name="oculo_tile_remote">Remote &amp; Devices</string>
+    <string name="oculo_tile_ai">AI</string>
     <string name="oculo_tile_sys">System</string>
     <string name="oculo_tile_adv">Advanced</string>
     <!-- Values, headings, notices -->

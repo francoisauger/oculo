@@ -29,7 +29,8 @@ public final class OculoSettingsTiles {
     /** Category icons (24dp outline set, docs/mockups/settings/settings-redesign.html « Icônes »). */
     public static final int[] TILE_ICONS = {R.drawable.oculo_settings_ic_play, R.drawable.oculo_settings_ic_subs,
             R.drawable.oculo_settings_ic_home, R.drawable.oculo_settings_ic_account, R.drawable.oculo_settings_ic_shield,
-            R.drawable.oculo_settings_ic_remote, R.drawable.oculo_settings_ic_info, R.drawable.oculo_settings_ic_tune};
+            R.drawable.oculo_settings_ic_remote, R.drawable.oculo_settings_ic_ai, R.drawable.oculo_settings_ic_info,
+            R.drawable.oculo_settings_ic_tune};
 
     private static final List<Listener> sListeners = new ArrayList<>();
 

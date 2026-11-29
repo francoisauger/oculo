@@ -15,7 +15,7 @@ FR.update({
  'Recent': 'Récents', 'Other settings': 'Autres réglages', 'Account password': 'Mot de passe du compte',
  'Ask which account at start': 'Choisir le compte au démarrage', 'Account': 'Compte',
 })
-T = {'play':'T_PLAY','av':'T_AV','home':'T_HOME','acct':'T_ACCT','filt':'T_FILT','remote':'T_REMOTE','sys':'T_SYS','adv':'T_ADV'}
+T = {'play':'T_PLAY','av':'T_AV','home':'T_HOME','acct':'T_ACCT','filt':'T_FILT','remote':'T_REMOTE','ai':'T_AI','sys':'T_SYS','adv':'T_ADV'}
 
 def slug(s):
     s = s.replace('«','').replace('»','').replace('…','').replace('&','and').replace('%','pct').replace("'",'')
