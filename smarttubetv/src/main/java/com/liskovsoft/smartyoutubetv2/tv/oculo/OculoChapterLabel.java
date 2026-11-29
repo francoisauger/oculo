@@ -34,8 +34,11 @@ public final class OculoChapterLabel {
     private long mRangeStartMs = Long.MAX_VALUE;
     private long mRangeEndMs = Long.MIN_VALUE;
 
-    private OculoChapterLabel(TextView label) {
+    private final int mFormat;
+
+    private OculoChapterLabel(TextView label, int format) {
         mLabel = label;
+        mFormat = format;
     }
 
     /**
@@ -78,13 +81,19 @@ public final class OculoChapterLabel {
         label.setFocusable(false);
         label.setVisibility(View.GONE);
 
+        // 0.17.0: on the single-row bar the time is at the left end of the progress bar, the chapter after it
+        boolean after = "oculo_chapter_after".equals(wrapper.getTag());
         RelativeLayout.LayoutParams lp = new RelativeLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.addRule(RelativeLayout.START_OF, currentTime.getId());
+        lp.addRule(after ? RelativeLayout.END_OF : RelativeLayout.START_OF, currentTime.getId());
         lp.addRule(RelativeLayout.ALIGN_BASELINE, currentTime.getId());
+        if (after) {
+            label.setGravity(Gravity.START);
+            lp.setMarginStart(res.getDimensionPixelSize(R.dimen.lb_playback_transport_time_margin));
+        }
         ((RelativeLayout) wrapper).addView(label, lp);
 
-        return new OculoChapterLabel(label);
+        return new OculoChapterLabel(label, after ? R.string.oculo_chapter_label_after : R.string.oculo_chapter_label);
     }
 
     /** With every {@code setSeekBarSegments()}: null = new video (no chapters), an OculoSeekBarChapters = chapters. */
@@ -129,7 +138,7 @@ public final class OculoChapterLabel {
             mLabel.setText(null);
             mLabel.setVisibility(View.GONE);
         } else {
-            mLabel.setText(mLabel.getResources().getString(R.string.oculo_chapter_label, title.trim()));
+            mLabel.setText(mLabel.getResources().getString(mFormat, title.trim()));
             mLabel.setVisibility(View.VISIBLE);
         }
     }

@@ -68,6 +68,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.oculo.OculoPauseScreen;
+import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.OculoControlBar;
 import com.liskovsoft.smartyoutubetv2.tv.adapter.VideoGroupObjectAdapter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.CustomListRowPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.ShortsCardPresenter;
@@ -1280,7 +1281,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         }
 
         if (show) {
+            boolean oculoWasHidden = !isControlsOverlayVisible(); // Oculo
             showControlsOverlay(true);
+            if (oculoWasHidden) {
+                OculoControlBar.focusPlayPause(getView()); // Oculo: the bar appears with the focus on play / pause
+            }
         } else {
             hideControlsOverlay(true);
         }

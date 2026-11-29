@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import com.liskovsoft.smartyoutubetv2.common.oculo.OculoAudioTracks;
+import com.liskovsoft.smartyoutubetv2.common.oculo.OculoPlayerPanel;
 import com.liskovsoft.smartyoutubetv2.common.oculo.OculoSleepTimer;
 import com.liskovsoft.smartyoutubetv2.common.oculo.settings.OculoSettingsTiles;
 
@@ -59,12 +60,14 @@ public class HQDialogController extends BasePlayerController {
         addPitchEffectCategory();
         addSleepTimerCategory();
         //addBackgroundPlaybackCategory();
+        OculoPlayerPanel.appendTop(getContext(), getPlayer(), getMainController(), mAppDialogPresenter, mCategoriesInt,
+                VIDEO_FORMATS_ID, OculoSleepTimer.CATEGORY_ID); // Oculo: the gear's panel starts with what is off the bar
 
         appendOptions(mCategoriesInt);
         appendOptions(mCategories);
         OculoSettingsTiles.appendMoreSettings(getContext(), mAppDialogPresenter, true); // Oculo: Playback settings
 
-        mAppDialogPresenter.showDialog(getContext().getString(R.string.playback_settings), this::onDialogHide);
+        mAppDialogPresenter.showDialog(OculoPlayerPanel.title(getContext(), getContext().getString(R.string.playback_settings)), this::onDialogHide); // Oculo: title
     }
 
     private void addQualityCategories() {

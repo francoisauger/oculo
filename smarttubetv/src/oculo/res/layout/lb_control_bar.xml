@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Oculo (0.17.0): the player's single row, three groups (OculoControlBar). Upstream's copy is
+     smarttubetv/src/main/res/layout/lb_control_bar.xml (ControlBar, wrap_content). The secondary row uses it too, but
+     it stays empty and its dock is gone (lb_playback_transport_controls_row.xml). -->
+<com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.OculoControlBar
+     xmlns:android="http://schemas.android.com/apk/res/android"
+     android:id="@+id/control_bar"
+     android:layout_width="match_parent"
+     android:layout_height="wrap_content"
+     android:orientation="horizontal" />

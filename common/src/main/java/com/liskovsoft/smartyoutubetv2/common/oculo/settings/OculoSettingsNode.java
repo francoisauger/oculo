@@ -30,6 +30,8 @@ public final class OculoSettingsNode {
     public static final int INFO = 5;
     /** A list of buttons: {@link #category} (string list: segments, changelog, feedback…). */
     public static final int LIST = 6;
+    /** A heading between the rows of a page, not focusable (0.17.0: the groups of « Player buttons »). */
+    public static final int HEADING = 7;
 
     public interface ValueText {
         @Nullable CharSequence get(Context context);
@@ -79,6 +81,11 @@ public final class OculoSettingsNode {
     /** A value list (radio). */
     public static OculoSettingsNode choice(String key, CharSequence title, @Nullable CharSequence summary, OptionCategory category) {
         return new OculoSettingsNode(CHOICE, key, title, summary, null, category, null, false);
+    }
+
+    /** A heading inside a page (0.17.0). */
+    public static OculoSettingsNode heading(String key, CharSequence title) {
+        return new OculoSettingsNode(HEADING, key, title, null, null, null, null, false);
     }
 
     /** A switch. */

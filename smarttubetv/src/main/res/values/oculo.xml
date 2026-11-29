@@ -213,4 +213,27 @@
     <color name="oculo_chapter_label">#FFAAAAAA</color>
     <dimen name="oculo_chapter_label_max_width">240dp</dimen>
     <string name="oculo_chapter_label" translatable="false">"%1$s  ·"</string>
+    <!-- 0.17.0: the chapter after the time on the single-row bar (« 10:56  ·  Chapter »), OculoChapterLabel -->
+    <string name="oculo_chapter_label_after" translatable="false">"·  %1$s"</string>
+    <!-- 0.17.0: the player bar on one row (OculoControlBar, flag oculo_player_bar in common). Sizes from
+         docs/mockups/player-bar.html at 1080p: buttons 40dp, play / pause 48dp, icons 24dp, pills 3dp inside. -->
+    <color name="oculo_bar_focus">#FFF1F1F1</color>
+    <color name="oculo_bar_pill">#24FFFFFF</color>
+    <color name="oculo_bar_icon_focused">#FF0F0F0F</color>
+    <color name="oculo_bar_icon_on_focused">#FF0B7F7D</color>
+    <color name="oculo_bar_text">#FFF1F1F1</color>
+    <dimen name="oculo_bar_button">40dp</dimen>
+    <dimen name="oculo_bar_button_big">48dp</dimen>
+    <dimen name="oculo_bar_icon">24dp</dimen>
+    <dimen name="oculo_bar_icon_big">28dp</dimen>
+    <dimen name="oculo_bar_avatar">34dp</dimen>
+    <dimen name="oculo_bar_avatar_ring">2.5dp</dimen>
+    <dimen name="oculo_bar_pill_pad">3dp</dimen>
+    <dimen name="oculo_bar_gap">8dp</dimen>
+    <dimen name="oculo_bar_center_gap">16dp</dimen>
+    <dimen name="oculo_bar_group_gap">24dp</dimen>
+    <dimen name="oculo_bar_text_pad">20dp</dimen>
+    <dimen name="oculo_bar_text_size">15sp</dimen>
+    <item name="oculo_bar_kind" type="id" />
+    <item name="oculo_bar_text" type="id" />
 </resources>

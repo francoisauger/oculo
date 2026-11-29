@@ -438,6 +438,13 @@ public final class OculoPanel {
             preference.setWidgetLayoutResource(R.layout.oculo_panel_chevron); // comments, chat
         }
 
+        if (preference.getClass() == Preference.class) {
+            CharSequence own = OculoPanelInfo.rowValue(preference.getTitle()); // 0.17.0: the gear panel's « Speed  1.0x »
+            if (own != null) {
+                preference.setSummary(own);
+            }
+        }
+
         return preference;
     }
 

@@ -111,4 +111,6 @@
     <bool name="oculo_seek_bar_chapters">true</bool>
     <!-- 0.15.0: optional AI key, voice and smart search (OculoAi) -->
     <bool name="oculo_ai">true</bool>
+    <!-- 0.17.0: the player bar on one row, three groups (OculoPlayerBar, docs/mockups/player-bar.html option A) -->
+    <bool name="oculo_player_bar">true</bool>
 </resources>

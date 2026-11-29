@@ -21,9 +21,11 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.target.SimpleTarget;
 import com.bumptech.glide.request.transition.Transition;
 import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.oculo.OculoPlayerBar;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.MaxControlsVideoPlayerGlue;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.widget.OnActionLongClickedListener;
@@ -142,6 +144,10 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         // Will display as follows:
         // play/pause, previous, rewind, fast forward, next
         //   > /||      |<        <<        >>         >|
+        if (OculoPlayerBar.isEnabled(getContext())) { // Oculo: every button on one row, three groups
+            OculoPlayerBar.fillRow(getContext(), adapter, mActions, mSkipPreviousAction, mSkipNextAction, this::createPlayPauseAction);
+            return;
+        }
         if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_PLAY_PAUSE)) {
             super.onCreatePrimaryActions(adapter);
         }
@@ -200,6 +206,10 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         // Does nothing
         super.onCreateSecondaryActions(adapter);
 
+        if (OculoPlayerBar.isEnabled(getContext())) { // Oculo: the second row stays empty
+            return;
+        }
+
         // MAX: 7 items. But with custom modification it supports more.
         // Origin: {@link androidx.leanback.widget.ControlBarPresenter#MAX_CONTROLS}
         // Custom mod: {@link com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.ControlBarPresenter#MAX_CONTROLS}
@@ -236,6 +246,22 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         }
         if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_VIDEO_STATS)) {
             adapter.add(mActions.get(R.id.action_video_stats));
+        }
+    }
+
+    /** Oculo: upstream's play / pause action, for OculoPlayerBar's row. */
+    private Action createPlayPauseAction() {
+        ArrayObjectAdapter adapter = new ArrayObjectAdapter();
+        super.onCreatePrimaryActions(adapter);
+        return adapter.size() > 0 ? (Action) adapter.get(0) : null;
+    }
+
+    @Override
+    public void setVideo(Video video) {
+        super.setVideo(video);
+
+        if (OculoPlayerBar.isEnabled(getContext())) { // Oculo: like count and channel name under the buttons
+            OculoPlayerBar.onVideo(getContext(), mActions, video, this::invalidateUi);
         }
     }
 

@@ -287,7 +287,7 @@ public final class OculoSettingsMap {
         add(T_PLAY, 0, R.string.oculo_set_keep_playing_while_searching, A, PLAYER).cat(res(R.string.player_other)).item(res(R.string.search_background_playback));
         add(T_PLAY, 0, R.string.oculo_set_loop_shorts, A, PLAYER).cat(res(R.string.player_other)).item(res(R.string.player_loop_shorts));
         add(T_PLAY, 0, R.string.oculo_set_queue_follows_when_a_video_ends, A, PLAYER).cat(res(R.string.player_other)).item(res(R.string.queue_respects_playback_mode));
-        add(T_PLAY, R.string.oculo_set_player_screen, R.string.oculo_set_player_buttons, A, PLAYER).cat(res(R.string.player_buttons));
+        add(T_PLAY, 0, 0, M, PLAYER).cat(res(R.string.player_buttons)); // 0.17.0: Oculo's « Player buttons » (simple, by group), OculoPlayerButtonsSettings
         add(T_PLAY, R.string.oculo_set_player_screen, R.string.oculo_set_hide_controls_after, A, PLAYER).cat(res(R.string.player_ui_hide_behavior));
         add(T_PLAY, R.string.oculo_set_player_screen, R.string.oculo_set_time_shown_under_the_bar, A, PLAYER).cat(res(R.string.player_show_ending_time));
         add(T_PLAY, R.string.oculo_set_player_screen, R.string.oculo_set_clock_in_the_corner, A, MAINUI).cat(res(R.string.player_other)).item(res(R.string.player_corner_clock));

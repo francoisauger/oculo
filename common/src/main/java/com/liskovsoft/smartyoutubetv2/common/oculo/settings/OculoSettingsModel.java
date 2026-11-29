@@ -782,6 +782,11 @@ public final class OculoSettingsModel {
                 new OculoOptionItem.Simple(str(R.string.oculo_set_account_password), null,
                         accountsData.getAccountPassword() != null, this::onAccountPassword), null, null, true));
 
+        // Playback (0.17.0): « Player buttons », by group, in simple mode (upstream's checklist is merged into it)
+        if (OculoPlayerButtonsSettings.isEnabled(c)) {
+            mTiles.get(OculoSettingsMap.T_PLAY).simple.add(OculoPlayerButtonsSettings.create(c));
+        }
+
         // System: « Advanced mode » and « About Oculo » at the end of the simple rows
         Tile sys = mTiles.get(OculoSettingsMap.T_SYS);
         // AI (0.16.0, in System in 0.15.0): keys, smart search, voice, one key or two; the OpenRouter model in advanced mode

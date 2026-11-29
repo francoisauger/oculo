@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Oculo (0.17.0): flavor copy of smarttubetv/src/main/res/layout/lb_playback_transport_controls_row.xml for the
+     player bar on one row (docs/mockups/player-bar.html, option A). Same ids, so upstream's ViewHolder
+     (PlaybackTransportRowPresenter) finds every view. Changes:
+     - the times sit above the two ends of the progress bar: « 10:56 · chapter » at left (OculoChapterLabel after the
+       time, tag oculo_chapter_after), « Remaining · 17:57 » at right;
+     - the quality info and the clock (additional_info) moved to the right of the title block;
+     - controls_dock (the primary row, every button: OculoPlayerBar) is under the progress bar, full width
+       (OculoControlBar lays it out in three groups); secondary_controls_dock stays empty and gone.
+     Re-sync with upstream's copy if upstream changes it. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:paddingBottom="@dimen/lb_playback_transport_control_row_padding_bottom" >
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" >
+        <LinearLayout
+            android:id="@+id/controls_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:clipToPadding="false"
+            android:paddingStart="?attr/browsePaddingStart"
+            android:paddingEnd="?attr/browsePaddingEnd"
+            android:layout_marginBottom="@dimen/lb_playback_transport_control_info_margin_bottom"
+            android:orientation="horizontal" >
+
+            <ImageView
+                android:id="@+id/image"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/lb_playback_transport_image_height"
+                android:layout_gravity="top"
+                android:adjustViewBounds="true"
+                android:layout_marginEnd="@dimen/lb_playback_transport_image_margin_end"
+                android:scaleType="fitStart" />
+
+            <FrameLayout
+                android:id="@+id/description_dock"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top"
+                android:clipToPadding="false"
+                android:gravity="bottom" />
+
+            <LinearLayout android:id="@+id/additional_info"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:orientation="vertical"
+                          android:gravity="end"
+                          android:layout_gravity="bottom"
+                          android:layout_marginStart="24dp"
+                          android:focusable="false" >
+                <TextView
+                    android:id="@+id/quality_info"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    style="?attr/playbackControlsTimeStyle" />
+                <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.DateTimeView
+                    android:id="@+id/date_time"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    style="?attr/playbackControlsTimeStyle" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/thumbs_row_wrapper"
+            android:visibility="invisible"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:orientation="vertical"
+            android:layout_marginBottom="@dimen/lb_playback_transport_thumbs_bottom_margin" >
+            <com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.seekpreview.ThumbsBar
+                android:id="@+id/thumbs_row"
+                android:orientation="horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+            <TextView
+                android:id="@+id/thumbs_row_title"
+                android:visibility="gone"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:text="Hello World!"
+                style="?attr/playbackControlsTimeStyle" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:id="@+id/transport_row"
+        android:orientation="vertical"
+        android:paddingStart="?attr/browsePaddingStart"
+        android:paddingEnd="?attr/browsePaddingEnd"
+        android:clipChildren="false"
+        android:clipToPadding="false" >
+
+        <!-- MOD: hide player controls on UP button -->
+        <LinearLayout android:id="@+id/top_edge"
+                      android:orientation="horizontal"
+                      android:layout_width="match_parent"
+                      android:focusable="true"
+                      android:layout_height="1dp"/>
+
+        <!-- Times above the two ends of the progress bar -->
+        <RelativeLayout android:id="@+id/time_info"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layoutDirection="ltr"
+                        android:layout_marginBottom="6dp"
+                        android:focusable="false"
+                        tools:ignore="RtlHardcoded" >
+
+            <RelativeLayout android:id="@+id/current_time_wrapper"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layoutDirection="ltr"
+                            android:layout_alignParentStart="true"
+                            android:tag="oculo_chapter_after"
+                            android:focusable="false" >
+                <TextView
+                    android:id="@+id/current_time"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentStart="true"
+                    style="?attr/playbackControlsTimeStyle" />
+
+                <TextView
+                    android:id="@+id/separate_time"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/lb_playback_time_separator"
+                    android:visibility="gone"
+                    style="?attr/playbackControlsTimeStyle" />
+            </RelativeLayout>
+
+            <TextView
+                android:id="@+id/total_time"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentEnd="true"
+                style="?attr/playbackControlsTimeStyle" />
+
+            <TextView
+                android:id="@+id/ending_time"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_toStartOf="@+id/total_time"
+                android:layout_alignBaseline="@+id/total_time"
+                android:layout_marginEnd="24dp"
+                android:textColor="@color/oculo_chapter_label"
+                style="?attr/playbackControlsTimeStyle" />
+        </RelativeLayout>
+
+        <com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.SeekBar
+            android:id="@+id/playback_progress"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/lb_playback_transport_progressbar_height"
+            android:focusable="true"
+            android:focusableInTouchMode="true" />
+
+        <!-- The single row: every button (OculoPlayerBar), three groups (OculoControlBar) -->
+        <FrameLayout
+            android:id="@+id/controls_dock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:layoutDirection="ltr" />
+
+        <FrameLayout
+            android:id="@+id/secondary_controls_dock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
+
+    </com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowView>
+</LinearLayout>

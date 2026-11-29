@@ -761,7 +761,8 @@ public class OculoSettingsFragment extends Fragment implements BrowseSupportFrag
         switch (opened.kind) {
             case OculoSettingsNode.PAGE:
                 for (OculoSettingsNode child : opened.children) {
-                    items.add(new Item(Item.NODE, child.title, child, null, null));
+                    // 0.17.0: « Player buttons » groups its switches under headings
+                    items.add(new Item(child.kind == OculoSettingsNode.HEADING ? Item.HEADING : Item.NODE, child.title, child, null, null));
                 }
                 break;
             case OculoSettingsNode.CHOICE:
@@ -1097,6 +1098,7 @@ public class OculoSettingsFragment extends Fragment implements BrowseSupportFrag
                         showChevron = true;
                         break;
                     default:
+                        valueText = node.getValue(context); // 0.17.0: « Player buttons » shows « 9 of 12 »
                         showChevron = true;
                         break;
                 }

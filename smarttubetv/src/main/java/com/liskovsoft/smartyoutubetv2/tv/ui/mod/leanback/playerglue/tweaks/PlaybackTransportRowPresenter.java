@@ -1108,6 +1108,7 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         vh.mControlsBoundData.presenter = vh.getPresenter(true);
         vh.mControlsBoundData.mRowViewHolder = vh;
         mPlaybackControlsPresenter.onBindViewHolder(vh.mControlsVh, vh.mControlsBoundData);
+        OculoControlBar.bind(vh.mControlsVh.mControlBar, row.getPrimaryActionsAdapter()); // Oculo: the single row's actions
 
         vh.mSecondaryBoundData.adapter = row.getSecondaryActionsAdapter();
         vh.mSecondaryBoundData.presenter = vh.getPresenter(false);

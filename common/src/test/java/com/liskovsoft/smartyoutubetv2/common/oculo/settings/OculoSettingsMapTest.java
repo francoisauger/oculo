@@ -184,6 +184,23 @@ public class OculoSettingsMapTest {
     }
 
     @Test
+    public void playerButtonsIsOculosOwnRow() {
+        // 0.17.0: upstream's « Player buttons » checklist is merged into Oculo's simple row (OculoPlayerButtonsSettings)
+        int found = 0;
+        for (OculoSettingsMap.Entry entry : OculoSettingsMap.entries()) {
+            if (entry.cat != null && entry.cat.kind == OculoSettingsMap.Sel.RES
+                    && entry.cat.res == com.liskovsoft.smartyoutubetv2.common.R.string.player_buttons) {
+                found++;
+                assertEquals(OculoSettingsMap.M, entry.mode);
+                assertEquals(OculoSettingsMap.T_PLAY, entry.tile);
+            }
+        }
+        assertEquals(1, found);
+        assertEquals(com.liskovsoft.smartyoutubetv2.common.oculo.OculoPlayerButtons.GROUP_COUNT,
+                OculoPlayerButtonsSettings.GROUP_TITLES.length);
+    }
+
+    @Test
     public void tilesLineUp() {
         assertEquals(OculoSettingsMap.TILE_COUNT, OculoSettingsModel.TILE_IDS.length);
         assertEquals(OculoSettingsMap.TILE_COUNT, OculoSettingsModel.TILE_TITLES.length);

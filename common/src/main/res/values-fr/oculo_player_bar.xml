@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="oculo_pb_setting">Boutons du lecteur</string>
+    <string name="oculo_pb_setting_sum">Ce qui reste sur la barre, sous la barre de progression. Le reste est dans le panneau de la roue.</string>
+    <string name="oculo_pb_value">%1$d sur %2$d</string>
+    <string name="oculo_pb_page_sum">Jusqu\'à %1$d sur la barre, %2$d en ce moment. Ce qui est retiré reste à un geste, dans le panneau de la roue.</string>
+    <string name="oculo_pb_page_full">La barre est pleine (%1$d sur %2$d). Retirez-en un d\'abord.</string>
+    <string name="oculo_pb_full_toast">La barre est pleine (%1$d sur %2$d). Retirez-en un d\'abord.</string>
+    <string name="oculo_pb_group_channel">Chaîne et infos</string>
+    <string name="oculo_pb_group_playback">Lecture</string>
+    <string name="oculo_pb_group_actions">Actions</string>
+    <string name="oculo_pb_group_more">Plus…</string>
+    <string name="oculo_pb_always_on">Toujours sur la barre</string>
+    <string name="oculo_pb_in_gear">Les statistiques vidéo sont toujours dans le panneau de la roue.</string>
+    <string name="oculo_pb_reset">Rétablir par défaut</string>
+    <string name="oculo_pb_reset_sum">Les 12 boutons de la barre standard.</string>
+    <string name="oculo_pb_reset_done">Boutons du lecteur rétablis</string>
+
+    <string name="oculo_pb_channel">Chaîne</string>
+    <string name="oculo_pb_description">Description</string>
+    <string name="oculo_pb_subscribe">S\'abonner</string>
+    <string name="oculo_pb_subscribed">Abonné</string>
+    <string name="oculo_pb_previous">Vidéo précédente</string>
+    <string name="oculo_pb_play_pause">Lecture / Pause</string>
+    <string name="oculo_pb_next">Vidéo suivante</string>
+    <string name="oculo_pb_playback_mode">Mode de lecture</string>
+    <string name="oculo_pb_speed">Vitesse</string>
+    <string name="oculo_pb_skip_step">Pas d\'avance</string>
+    <string name="oculo_pb_like">J\'aime</string>
+    <string name="oculo_pb_dislike">Je n\'aime pas</string>
+    <string name="oculo_pb_comments">Commentaires</string>
+    <string name="oculo_pb_save">Enregistrer dans une liste</string>
+    <string name="oculo_pb_share">Partager</string>
+    <string name="oculo_pb_queue">File de lecture</string>
+    <string name="oculo_pb_subtitles">Sous-titres</string>
+    <string name="oculo_pb_background">Lecture en arrière-plan</string>
+    <string name="oculo_pb_screen_off">Écran éteint</string>
+    <string name="oculo_pb_search">Recherche</string>
+    <string name="oculo_pb_zoom">Cadrage de l\'image</string>
+    <string name="oculo_pb_rotate">Rotation</string>
+    <string name="oculo_pb_flip">Miroir</string>
+    <string name="oculo_pb_sound_off">Couper le son</string>
+    <string name="oculo_pb_afr">Fréquence d\'image auto</string>
+    <string name="oculo_pb_sponsorblock">SponsorBlock</string>
+    <string name="oculo_pb_gear">Plus</string>
+    <string name="oculo_pb_gear_setting">Roue dentée (Réglages et plus)</string>
+    <string name="oculo_pb_stats">Statistiques vidéo</string>
+
+    <string name="oculo_pb_panel_title">Réglages et plus</string>
+    <string name="oculo_pb_quality">Qualité</string>
+    <string name="oculo_pb_on">Activé</string>
+    <string name="oculo_pb_off">Désactivé</string>
+</resources>

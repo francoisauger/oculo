@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Oculo (0.17.0): the player bar on one row, three groups (OCULO.md « Player bar »,
+     docs/mockups/player-bar.html option A). -->
+<resources>
+    <!-- Feature flag: false upstream (two-row bar), true in the flavor (oculo_config.xml) -->
+    <bool name="oculo_player_bar">false</bool>
+
+    <!-- Settings › Playback › Player buttons -->
+    <string name="oculo_pb_setting">Player buttons</string>
+    <string name="oculo_pb_setting_sum">What sits on the bar under the progress bar. The others stay in the gear panel.</string>
+    <string name="oculo_pb_value">%1$d of %2$d</string>
+    <string name="oculo_pb_page_sum">Up to %1$d on the bar, %2$d now. What is off stays one press away in the gear panel.</string>
+    <string name="oculo_pb_page_full">The bar is full (%1$d of %2$d). Turn one off first.</string>
+    <string name="oculo_pb_full_toast">The bar is full (%1$d of %2$d). Turn one off first.</string>
+    <string name="oculo_pb_group_channel">Channel &amp; info</string>
+    <string name="oculo_pb_group_playback">Playback</string>
+    <string name="oculo_pb_group_actions">Actions</string>
+    <string name="oculo_pb_group_more">More…</string>
+    <string name="oculo_pb_always_on">Always on the bar</string>
+    <string name="oculo_pb_in_gear">Video stats is always in the gear panel.</string>
+    <string name="oculo_pb_reset">Reset to default</string>
+    <string name="oculo_pb_reset_sum">The 12 buttons of the standard bar.</string>
+    <string name="oculo_pb_reset_done">Player buttons reset</string>
+
+    <!-- Button names (settings rows, gear panel rows) -->
+    <string name="oculo_pb_channel">Channel</string>
+    <string name="oculo_pb_description">Description</string>
+    <string name="oculo_pb_subscribe">Subscribe</string>
+    <string name="oculo_pb_subscribed">Subscribed</string>
+    <string name="oculo_pb_previous">Previous video</string>
+    <string name="oculo_pb_play_pause">Play / Pause</string>
+    <string name="oculo_pb_next">Next video</string>
+    <string name="oculo_pb_playback_mode">Playback mode</string>
+    <string name="oculo_pb_speed">Speed</string>
+    <string name="oculo_pb_skip_step">Skip step</string>
+    <string name="oculo_pb_like">Like</string>
+    <string name="oculo_pb_dislike">Dislike</string>
+    <string name="oculo_pb_comments">Comments</string>
+    <string name="oculo_pb_save">Save to playlist</string>
+    <string name="oculo_pb_share">Share</string>
+    <string name="oculo_pb_queue">Playback queue</string>
+    <string name="oculo_pb_subtitles">Subtitles</string>
+    <string name="oculo_pb_background">Background playback</string>
+    <string name="oculo_pb_screen_off">Screen off</string>
+    <string name="oculo_pb_search">Search</string>
+    <string name="oculo_pb_zoom">Picture fit</string>
+    <string name="oculo_pb_rotate">Rotate</string>
+    <string name="oculo_pb_flip">Flip</string>
+    <string name="oculo_pb_sound_off">Sound off</string>
+    <string name="oculo_pb_afr">Auto frame rate</string>
+    <string name="oculo_pb_sponsorblock">SponsorBlock</string>
+    <string name="oculo_pb_gear">More</string>
+    <string name="oculo_pb_gear_setting">Gear (Settings &amp; more)</string>
+    <string name="oculo_pb_stats">Video stats</string>
+
+    <!-- The gear panel -->
+    <string name="oculo_pb_panel_title">Settings &amp; more</string>
+    <string name="oculo_pb_quality">Quality</string>
+    <string name="oculo_pb_on">On</string>
+    <string name="oculo_pb_off">Off</string>
+</resources>
