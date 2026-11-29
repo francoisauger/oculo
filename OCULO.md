@@ -69,7 +69,7 @@ Kept untouched: `MediaServiceCore`, `SharedModules` (submodules), `exoplayer-amz
 | Pause screen (0.14.0) | « Écran de pause soigné », approved by François. **Upstream:** the controls stay on screen for as long as the video is paused (`PlayerUIController`'s auto-hide only hides them while playing); a pause from the remote's play / pause key (or « OK: only pause ») leaves the bare frozen frame; there is no pause overlay or « info on pause » setting (the string `player_show_ui_on_pause` exists but no code uses it). **Oculo:** `smarttubetv/.../tv/oculo/OculoPauseScreen.java`, rules in `common/.../oculo/OculoPauseScreenRules.java` (test `OculoPauseScreenRulesTest`), setting « Pause screen » / « Écran de pause » in Settings › Playback, simple mode (`OculoData.isPauseScreenEnabled()`, default `oculo_pause_screen_default`: false upstream, true in `oculo_config.xml`; a single switch appended by `OculoSettings` to the Main UI presenter, placed by `OculoSettingsMap`). 4 s after a pause (ExoPlayer `playWhenReady` false in `STATE_READY`) or after the last key pressed while paused, a full-screen layer fades in (400 ms) over the frozen frame, inside the player's root above the controls (which it hides through upstream's `showOverlay(false)`): a dark veil (flat 12 %, bottom-to-top 90 % → 35 % → 0, left-to-right 60 % → 20 % → 0, a radial 45 % behind the clock at the top right; the frame stays visible); bottom left, 56dp in and 44dp up, 540dp wide: « ❚❚ PAUSED » / « EN PAUSE » (Roboto Medium 11sp, white 90 %), the channel (Roboto 13sp `#AAAAAA`, with its 20dp round avatar: the URL the player's channel button loads, same Glide request, so normally from Glide's memory cache, otherwise one small request; hidden if it fails), the title (Roboto Condensed 30sp `#F1F1F1`, two lines at most), « 23 min left · ends at 9:47 PM » / « 23 min restantes · fin à 21:47 » (Roboto 14sp; minutes rounded up, « 1 h 05 min left », « Less than 1 min left »; time left and end time in real time, i.e. divided by the playback speed; 12 / 24 h from the app's « Time format » setting, the one the top bar, the screensaver and the player's own clocks follow, rather than the system's, so the screen never shows two formats), and a 4dp bar (played `#0FA3A0`, rest white 25 %) between elapsed and total (Roboto 12sp; `h:mm:ss` on both when the video lasts an hour or more). Live: « Live » / « En direct » in Abricot `#FFA25C`, no bar. Top right: clock 18sp over the date 11sp (Roboto bold, the top bar's sizes and `DateHelper` texts), 34dp down, 48dp from the edge; upstream's corner clock / end time (`player_overlay_wrapper`) is made transparent meanwhile. **Keys:** the pause screen never takes a key from the player: any key (volume and mute excepted) fades it out (200 ms) and, when the controls were on screen before it, puts them back first (same focused button), so the key then does exactly what it did without the pause screen: OK on the play / pause button resumes, Back hides the controls, D-pad moves or seeks, play / pause resumes. Swallowing the first key (« first key only hides ») was not chosen: the screen is information, not a modal, and a resume would take two presses. After the key, the 4 s start again (the pause screen comes back if nothing else happens). **Not shown / hidden at once:** on resume (the key's fade finishes), seek (position discontinuity), end of video and the last second, buffering, a new video, PIP and whenever another activity comes over the player (the Oculo panel, menus, dialogs: `PlaybackFragment.onPause()`), when the controls come back by another way (phone remote…), while the suggestions are shown (someone is browsing them), with upcoming / unplayable videos, and in the player's « screen off » mode (dim container shown without the screensaver view; the dim listener in `OculoScreensaverView` hides the pause screen when that veil comes). **Screensaver:** it comes over the pause screen with upstream's rules (it is in the decor view, above the player); the key that wakes it is consumed by the pause screen (the screensaver is woken through `ScreensaverManager.enable()`, as `MotherActivity` does), so the pause screen is there again and nothing else happens; without the pause screen that key keeps upstream's behaviour. **Cost:** static views built once per player, two `ViewPropertyAnimator` fades, the clock and end time set once a minute while shown; nothing runs while hidden but one delayed check after each pause or key. Screenshots `docs/mockups/0.14.0/built/` (headless emulator, 1080p, signed out): `01-pause-screen.png` (paused with the play / pause key), `01b-pause-screen-avatar.png`, `02-screensaver-while-paused.png` (5 min later), `03-screensaver-woken-pause-screen-back.png` (D-pad left woke it: no seek, pause screen back), `04-key-hides-it-ok-shows-controls.png` (OK with no controls before: upstream's « OK shows the UI »), `05-pause-screen-french.png` (« 12-hour » is upstream's default time format for French), `06-settings-playback.png`, `07-interface-size-1.25x.png`. Checked on the emulator: OK on the restored controls resumes in one press, the minute tick moves the end time. Live streams not checked (none played signed out on the emulator). Not checked on the TV (build only). |
 | Watch later first (0.14.0) | Approved by François. **Upstream:** « Add to Watch later » exists in the long-press menu (`MainUIData.MENU_ITEM_ADD_TO_WATCH_LATER`, `VideoMenuPresenter.appendAddToWatchLaterButton()`, signed in only) but is off by default (not in `MENU_ITEM_DEFAULT`) and 8th in `MENU_ITEM_DEFAULT_ORDER`, and it adds silently. **Oculo** (flag `oculo_watch_later_first`, false upstream, true in `oculo_config.xml`): `common/.../oculo/OculoMenuOrder.java`, called at the end of `MainUIData.restoreState()`, enables the item and moves it to the front of the saved menu order, **once** (OculoData flag `isWatchLaterFirstApplied()`), so François's TV (saved menu prefs) gets it on the first launch of 0.14.0 and his later choices in Settings › Home & Display › Long-press menu items (order, switches) are kept afterwards; a profile without a saved order (fresh install, new profile) gets it too. Nothing else of the saved menu changes. Rules in `OculoMenuOrderRules` (test `OculoMenuOrderRulesTest`). In the menu it is the first of SmartTube's items (above Play, Remove from history, Add to playlist…); Oculo's own contextual items stay above it on their rows (« Ne plus proposer ici » on Continue watching cards, « Masquer / Afficher les vidéos vues » on Subscriptions cards: they only exist on those rows and act on the row itself), and upstream's « Return to video running in background » stays first when a video plays in the background. **Confirmation:** `OculoWatchLater.add()` makes upstream's two calls (the video's playlist list, whose first entry is Watch later, then add) and, when they complete, shows « Added to Watch later » / « Ajoutée à Regarder plus tard » in Oculo's notice pill (`OculoSkipNotice.showAtBottom()`: the SponsorBlock notice's dark pill with its Abricot bar, at the bottom right, 48dp from the edges, because the top right holds the clock and the wordmark on Home), or a toast when the screen has no window focus within 1.5 s; a failure says « Couldn't add to Watch later ». **Add only:** upstream notes that YouTube does not mark Watch later as selected in the playlist list (`MediaServiceManager`: « BUG: YT not marked Watch later as selected »), so the menu cannot cheaply know the video is already there to offer « Remove from Watch later »; adding it again is harmless. Checked on the emulator (0.13.0 release with « Play » switched on, then 0.14.0 over it): Watch later on and first, Play still on, the rest unchanged (`docs/mockups/0.14.0/built/08a-menu-items-before-0.13.0.png`, `08b-menu-items-after-upgrade-watch-later-first.png`). The menu item itself and the notice need a signed-in account: not seen on the emulator (signed out). |
 | Chapters and SponsorBlock on the seek bar (0.14.0) | Approved by François. **Upstream:** `SuggestionsController.addChapterMarkersIfNeeded()` (black ticks 1/10000 of the duration long) and `SponsorBlockController` (colored segments when color markers are on) both call `PlayerUI.setSeekBarSegments()`; the seek bar kept one list of rectangles, appended to by every call and computed with the bar's width at call time, so marks could repeat (SponsorBlock reloaded), vanish (bar not laid out yet) or be dropped together by a reset. **Oculo:** two layers, `common/.../oculo/OculoSeekBarLayers.java` (test `OculoSeekBarLayersTest`): `null` clears both (new video: `SponsorBlockController.onNewVideo()`, `PlaybackFragment.resetPlayerState()`), an `OculoSeekBarChapters` (the chapter ticks plus every chapter's start and title, built by `SuggestionsController`) replaces the chapters, any other list replaces the SponsorBlock segments (`SponsorBlockController.onVideoLoaded()` first clears its layer with an empty list, so turning SponsorBlock or its markers off no longer leaves old colors). `SeekBar` lays both out from their fractions whenever its size or focus changes (not on each position update), on the played part's scale, so the played part ends exactly on a chapter's gap. **Look** (flag `oculo_seek_bar_chapters`, false upstream = upstream's black ticks, kept as a layer): the track is drawn in pieces, one per chapter, with 3dp transparent gaps between them (`oculo_seek_bar_chapter_gap`, YouTube style: background, buffered and played parts and the SponsorBlock colors are all cut by the gaps; the knob is not), SponsorBlock segments in their Abricot / grey colors on top of the track. **Chapter name:** `smarttubetv/.../tv/oculo/OculoChapterLabel.java` adds a TextView left of « current / total » in the transport row (inside `current_time_wrapper`, left of `current_time`, same baseline): « Chapter name · 1:23 / 17:57 », Roboto (`sans-serif`) at the time's size, grey `#AAAAAA` (`oculo_chapter_label`), one line, at most 240dp then « … » (so it never reaches the secondary buttons). It is part of the controls row, so it shows whenever the controls are on screen, and updates from the row's own current-time updates: the chapter is looked up (binary search) only when the position leaves the current chapter's range and the text set only when the chapter changes; no loop of its own. Upstream also wrote the chapter under the video's meta line when the controls showed (set once, never updated while playing): left out when the label is on (`MaxControlsVideoPlayerGlue.setSeekPreviewTitle()`); the chapter title above the seek thumbnails while seeking and the « Chapters » row are unchanged. **Pause screen:** unchanged (its 4dp bar is a `ClipDrawable` with no access to the chapters; gaps there would need a drawn view: not trivial, not done). Checked on the emulator, signed out, LTT `CrO0Timw2z4` (15 chapters, 9 SponsorBlock segments): `docs/mockups/0.14.0/built/09-seek-bar-chapters-and-sponsorblock.png` (10:56, « Checking out the New Chairs »), `10-chapter-name-by-the-time.png` (0:16, « Intro »), `11-next-video-no-leftovers.png` (next video without chapters or segments: plain bar, no label). |
-| AI key, voice and smart search (0.15.0) | Optional, with the user's own key (Gemini today; Anthropic and OpenAI planned): Settings › System › « AI key » (added from a phone by QR code, kept encrypted in the Android Keystore), the search mic heard by the provider, and requests in plain words turned into one YouTube search with Google Search grounding. Code in `common/.../oculo/ai/` and `smarttubetv/.../tv/oculo/ai/`, flag `oculo_ai`. See « AI key, voice and smart search » below. |
+| AI key, voice and smart search (0.15.0; Settings › AI, two key slots and four providers since 0.16.0) | Optional, with the user's own key (Gemini, OpenAI, Anthropic or OpenRouter): Settings › AI (the key added from a phone by QR code, kept encrypted in the Android Keystore; one key for everything, or a second key for voice), the search mic heard by the provider (not Anthropic: no speech-to-text), and requests in plain words turned into one YouTube search with the provider's web search. Code in `common/.../oculo/ai/` and `smarttubetv/.../tv/oculo/ai/`, flag `oculo_ai`. See « AI key, voice and smart search » below. |
 | `smarttubetv/google-services.json` | Removed (upstream's Firebase project; only used by the `stbeta`/`ststable` flavors). |
 | `.gitignore` | Keystores and signing files. |
 | `docs/` | Logo work (`docs/mockups/logos-v3/` holds the approved assets). |
@@ -173,7 +173,7 @@ Keep this list current: these are the only upstream files Oculo edits (each chan
 | `smarttubetv/.../playerglue/tweaks/MaxControlsVideoPlayerGlue.java` (0.14.0) | `setSeekPreviewTitle()`: the description body (chapter under the meta line) is skipped when `OculoChapterLabel.isEnabled()` (1 line), import. CRLF file. |
 
 New files outside the flavor (not upstream): `common/.../oculo/`, `common/src/test/.../oculo/`, `common/src/main/res/values/oculo.xml`,
-`common/src/main/res/values-fr/oculo.xml`, `smarttubetv/src/main/res/values/oculo.xml`, `smarttubetv/.../tv/oculo/` (`OculoRail`, `OculoTopBar`, `OculoUi`, `OculoGlow`, `OculoRowEdge` since 32.74-15 (clip bounds since 32.74-16), `OculoComments` since 32.74-17, `OculoSearchBar`, `OculoErrorState`, `OculoSignIn`, `OculoDot` since 32.74-18; `common/.../oculo/OculoNewContent*` since 32.74-13, `OculoBackground`, `OculoSections`, `OculoStore` since 32.74-18, `OculoScreensaver` since 32.74-21, `OculoVersion` since 0.9.0), `smarttubetv/src/main/res/drawable/oculo_*.xml`, `layout/oculo_comment_item.xml` (32.74-17), `layout/oculo_signin.xml`, `values/oculo_perf.xml`, `color/oculo_*_button_text.xml` (32.74-18) and `color/oculo_top_bar_content.xml` The flavor's `layout/settings_card.xml` (32.74-11) is a copy of upstream's, wrapped in a FrameLayout since 32.74-13. Flavor copies since 32.74-18: `layout/lb_error_fragment.xml` (leanback's) and `layout/search_field.xml`; flavor manifest `smarttubetv/src/oculo/AndroidManifest.xml` (removes `UpdateChannelsReceiver`; literal application label since 0.14.2). Since 0.10.0: flavor `values/oculo_typography.xml` and `layout/item_incoming_text_message.xml` (copy of chatkit's live chat item, font only: re-sync it if chatkit's changes). Since 0.11.0: `common/.../oculo/settings/` (`OculoSettingsCapture`, `OculoSettingsCleanup`, `OculoSettingsMap`, `OculoSettingsModel`, `OculoSettingsNode`, `OculoOptionItem`, `OculoSettingsTiles`, `OculoSettingsRecent`), test `common/src/test/.../oculo/settings/OculoSettingsMapTest.java`, `common/src/main/res/values/oculo_settings.xml` (EN labels), `common/src/main/res/drawable/oculo_settings_ic_*.xml` and `oculo_ic_settings.xml`, `smarttubetv/.../tv/oculo/OculoSettingsFragment.java`, `smarttubetv/src/main/res/layout/oculo_settings_*.xml`, `drawable/oculo_settings_*.xml`, `color/oculo_settings_*.xml`, `values/oculo_settings_screen.xml`; flavor copies of the five settings list layouts (step 3) and `drawable/oculo_list_focus.xml`, `color/oculo_list_*.xml`. Since 0.12.0 (Oculo panel): `smarttubetv/.../tv/oculo/OculoPanel.java`, `OculoNotice.java`, `common/.../oculo/OculoPanelInfo.java` and its test, `values/oculo_card.xml` (tokens shared with the Settings screen, which aliases them), `values/oculo_panel.xml`, `layout/oculo_panel_header.xml`, `layout/oculo_panel_chevron.xml`, `drawable/oculo_panel_*.xml`, `drawable/oculo_dialog_*.xml`, `color/oculo_dialog_button_text.xml`; flavor copies of `leanback_preference_fragment.xml`, `leanback_list_preference_fragment.xml`, `chat_preference_fragment.xml` (upstream's main layouts), `leanback_preference_category.xml` (leanback's), `simple_edit_dialog.xml` and `web_proxy_dialog.xml` (common's), the flavor's `AppDialog` / `AppDialogButtonStyle` styles (sharedutils', restated) — re-sync them if upstream changes the originals. Since 0.13.0: `common/.../oculo/OculoNewVideos*`, `OculoHideWatched`, `OculoSleepTimer*`, `OculoScreensaverArt`, `OculoScreensaverRules`, `OculoScreensaverView` and the tests `OculoNewVideosRulesTest`, `OculoSleepTimerRulesTest`, `OculoScreensaverRulesTest`. Since 0.14.0: `common/.../oculo/OculoPauseScreenRules.java` and its test `OculoPauseScreenRulesTest`, `smarttubetv/.../tv/oculo/OculoPauseScreen.java`, `smarttubetv/src/main/res/values/oculo_pause_screen.xml`; `common/.../oculo/OculoMenuOrder.java`, `OculoMenuOrderRules.java`, `OculoWatchLater.java`, `OculoSeekBarChapters.java`, `OculoSeekBarLayers.java`, the tests `OculoMenuOrderRulesTest` and `OculoSeekBarLayersTest`, `smarttubetv/.../tv/oculo/OculoChapterLabel.java`. Since 0.15.0: `common/.../oculo/ai/` (`OculoAi`, `OculoAiProvider`, `OculoAiFailure`, `OculoAiKeys`, `OculoAiSettings`, `OculoSmartQuery`, `OculoSmartResult`, `gemini/GeminiApi`, `gemini/GeminiProvider`, `keys/` ported from Frank's Bar: `KeyBox`, `KeyPairing`, `PairingServer`, `PairPage`, `B64u`; `stt/Vad`, `stt/Wav`, `stt/VoiceRecorder`), `common/src/main/assets/oculo/keys/pair.html` and `seal.js`, `common/src/main/res/values{,-fr}/oculo_ai.xml`, tests under `common/src/test/.../oculo/ai/` with `common/src/test/resources/oculo/keys/seal-vector.json`; `smarttubetv/.../tv/oculo/ai/` (`OculoAiKeyActivity`, `OculoVoiceSearch`, `OculoSmartSearch`), `layout/oculo_ai_key.xml`, `drawable/oculo_ai_chip.xml`, `values/oculo_ai.xml`; `tools/keys-web/` (rebuilds `seal.js`, writes the test vector), `scripts/ai/gemini-stub.mjs` and `scripts/ai/pair-emulator.mjs`; `OculoSettingsNode.action()/choice()/toggle()` and one line in `OculoSettingsModel.addOculoRows()`.
+`common/src/main/res/values-fr/oculo.xml`, `smarttubetv/src/main/res/values/oculo.xml`, `smarttubetv/.../tv/oculo/` (`OculoRail`, `OculoTopBar`, `OculoUi`, `OculoGlow`, `OculoRowEdge` since 32.74-15 (clip bounds since 32.74-16), `OculoComments` since 32.74-17, `OculoSearchBar`, `OculoErrorState`, `OculoSignIn`, `OculoDot` since 32.74-18; `common/.../oculo/OculoNewContent*` since 32.74-13, `OculoBackground`, `OculoSections`, `OculoStore` since 32.74-18, `OculoScreensaver` since 32.74-21, `OculoVersion` since 0.9.0), `smarttubetv/src/main/res/drawable/oculo_*.xml`, `layout/oculo_comment_item.xml` (32.74-17), `layout/oculo_signin.xml`, `values/oculo_perf.xml`, `color/oculo_*_button_text.xml` (32.74-18) and `color/oculo_top_bar_content.xml` The flavor's `layout/settings_card.xml` (32.74-11) is a copy of upstream's, wrapped in a FrameLayout since 32.74-13. Flavor copies since 32.74-18: `layout/lb_error_fragment.xml` (leanback's) and `layout/search_field.xml`; flavor manifest `smarttubetv/src/oculo/AndroidManifest.xml` (removes `UpdateChannelsReceiver`; literal application label since 0.14.2). Since 0.10.0: flavor `values/oculo_typography.xml` and `layout/item_incoming_text_message.xml` (copy of chatkit's live chat item, font only: re-sync it if chatkit's changes). Since 0.11.0: `common/.../oculo/settings/` (`OculoSettingsCapture`, `OculoSettingsCleanup`, `OculoSettingsMap`, `OculoSettingsModel`, `OculoSettingsNode`, `OculoOptionItem`, `OculoSettingsTiles`, `OculoSettingsRecent`), test `common/src/test/.../oculo/settings/OculoSettingsMapTest.java`, `common/src/main/res/values/oculo_settings.xml` (EN labels), `common/src/main/res/drawable/oculo_settings_ic_*.xml` and `oculo_ic_settings.xml`, `smarttubetv/.../tv/oculo/OculoSettingsFragment.java`, `smarttubetv/src/main/res/layout/oculo_settings_*.xml`, `drawable/oculo_settings_*.xml`, `color/oculo_settings_*.xml`, `values/oculo_settings_screen.xml`; flavor copies of the five settings list layouts (step 3) and `drawable/oculo_list_focus.xml`, `color/oculo_list_*.xml`. Since 0.12.0 (Oculo panel): `smarttubetv/.../tv/oculo/OculoPanel.java`, `OculoNotice.java`, `common/.../oculo/OculoPanelInfo.java` and its test, `values/oculo_card.xml` (tokens shared with the Settings screen, which aliases them), `values/oculo_panel.xml`, `layout/oculo_panel_header.xml`, `layout/oculo_panel_chevron.xml`, `drawable/oculo_panel_*.xml`, `drawable/oculo_dialog_*.xml`, `color/oculo_dialog_button_text.xml`; flavor copies of `leanback_preference_fragment.xml`, `leanback_list_preference_fragment.xml`, `chat_preference_fragment.xml` (upstream's main layouts), `leanback_preference_category.xml` (leanback's), `simple_edit_dialog.xml` and `web_proxy_dialog.xml` (common's), the flavor's `AppDialog` / `AppDialogButtonStyle` styles (sharedutils', restated) — re-sync them if upstream changes the originals. Since 0.13.0: `common/.../oculo/OculoNewVideos*`, `OculoHideWatched`, `OculoSleepTimer*`, `OculoScreensaverArt`, `OculoScreensaverRules`, `OculoScreensaverView` and the tests `OculoNewVideosRulesTest`, `OculoSleepTimerRulesTest`, `OculoScreensaverRulesTest`. Since 0.14.0: `common/.../oculo/OculoPauseScreenRules.java` and its test `OculoPauseScreenRulesTest`, `smarttubetv/.../tv/oculo/OculoPauseScreen.java`, `smarttubetv/src/main/res/values/oculo_pause_screen.xml`; `common/.../oculo/OculoMenuOrder.java`, `OculoMenuOrderRules.java`, `OculoWatchLater.java`, `OculoSeekBarChapters.java`, `OculoSeekBarLayers.java`, the tests `OculoMenuOrderRulesTest` and `OculoSeekBarLayersTest`, `smarttubetv/.../tv/oculo/OculoChapterLabel.java`. Since 0.15.0: `common/.../oculo/ai/` (`OculoAi`, `OculoAiProvider`, `OculoAiFailure`, `OculoAiKeys`, `OculoAiSettings`, `OculoSmartQuery`, `OculoSmartResult`, `gemini/GeminiApi`, `gemini/GeminiProvider`, `keys/` ported from Frank's Bar: `KeyBox`, `KeyPairing`, `PairingServer`, `PairPage`, `B64u`; `stt/Vad`, `stt/Wav`, `stt/VoiceRecorder`), `common/src/main/assets/oculo/keys/pair.html` and `seal.js`, `common/src/main/res/values{,-fr}/oculo_ai.xml`, tests under `common/src/test/.../oculo/ai/` with `common/src/test/resources/oculo/keys/seal-vector.json`; `smarttubetv/.../tv/oculo/ai/` (`OculoAiKeyActivity`, `OculoVoiceSearch`, `OculoSmartSearch`), `layout/oculo_ai_key.xml`, `drawable/oculo_ai_chip.xml`, `values/oculo_ai.xml`; `tools/keys-web/` (rebuilds `seal.js`, writes the test vector), `scripts/ai/gemini-stub.mjs` (`ai-stub.mjs` since 0.16.0) and `scripts/ai/pair-emulator.mjs`; `OculoSettingsNode.action()/choice()/toggle()` and one line in `OculoSettingsModel.addOculoRows()`. Since 0.16.0: `common/.../oculo/ai/` `OculoAiHttp`, `OculoAiPrompts`, `OculoAiModels`, `OculoAiSlot`, `openai/OpenAiProvider`, `anthropic/AnthropicProvider`, `openrouter/OpenRouterProvider`, `buildConfigField OCULO_AI_MODELS` in `common/build.gradle`, `drawable/oculo_settings_ic_ai.xml`, the AI tile (`OculoSettingsMap.T_AI`, `TILE_IDS` / `TILE_TITLES` / `TILE_ICONS`, `Tile.description`, `OculoSettingsNode.asAdvanced()`, one line in `OculoSettingsFragment.renderPane()`), tests `OculoAiCoreTest`, `StubHttp`, `openai/`, `anthropic/`, `openrouter/`.
 
 ## Settings
 
@@ -188,7 +188,7 @@ rename them (`OculoOptionItem`), so selecting a value runs upstream's callback: 
 « restart the app » notices (upstream's « on close » callbacks run when leaving the Settings section). Nothing is migrated.
 The model is rebuilt after each change (shortly after, about 30 to 100 ms on the emulator) to refresh every value.
 
-**Tree.** Seven categories, in this order, plus « Advanced » in advanced mode:
+**Tree.** Eight categories (« AI » since 0.16.0, only when the `oculo_ai` flag is on), in this order, plus « Advanced » in advanced mode:
 
 | Category | Simple mode (default) | Advanced mode adds (under an « Advanced » heading) |
 |---|---|---|
@@ -198,7 +198,8 @@ The model is rebuilt after each change (shortly after, about 30 to 100 ms on the
 | Account & History / Compte et historique | Account (switch, add, sign out: upstream's account screen), YouTube language, Content country, Watch history, Search history | Pause history while casting, separate settings per account, ask which account at start, account / settings / master password, child mode, import subscriptions |
 | SponsorBlock & Filters / SponsorBlock et filtres | Hide Shorts everywhere, Hide watched videos in Subscriptions (0.13.0), SponsorBlock, Segments | progress bar markers, short segments, notices, server links, Hide Mixes / live / watched (Home, Watch later, notifications), « Hide Shorts in… », « Hide upcoming in… », original titles, DeArrow, thumbnail frame |
 | Remote & Devices / Télécommande et appareils | Phone remote, Link a phone | cast list, unlink phones, close on disconnect, Back button rules, OK button, number keys, « Button shortcuts » (key remapping), keyboard and voice |
-| System / Système | Back up settings, Restore settings, Check for updates, What's new, AI key (0.15.0), then once a key is there Voice recognition and Smart search, Advanced mode, About Oculo | automatic and Google Drive backups, update notices and source, feedback, releases, source code |
+| AI / IA (0.16.0; in System in 0.15.0) | A short explanation under the title, « AI key » (« Smart search key » in split mode), then once a key is there Smart search, Voice recognition, Use a different key for voice, and in split mode Voice key (Oculo's own rows only: `OculoAiSettings`, no upstream setting) | « OpenRouter model » when the main key is an OpenRouter one |
+| System / Système | Back up settings, Restore settings, Check for updates, What's new, Advanced mode, About Oculo | automatic and Google Drive backups, update notices and source, feedback, releases, source code |
 | Advanced / Avancé (advanced mode only) | | « Network », « Video formats » (incl. the exact preset list), « Live streams », « Device fixes », « Display » (pixel ratio, display modes), « Other settings » (only if an upstream setting has no place), « Classic settings » (upstream's 13 screens) |
 
 The full old → new table is the proposal's; the code version is `OculoSettingsMap` (generated from it by
@@ -307,116 +308,163 @@ not give it before loading), icons in the video menu (the approved mock has none
 
 ## AI key, voice and smart search
 
-Since 0.15.0. Optional: nothing changes without a key the user added himself. The owner's example: « trouve-moi la
-bande-annonce du dernier film de l'acteur principal d'Indiana Jones » finds the trailer of Harrison Ford's latest film.
-The key storage, the pairing, the speech engine and the Gemini transport are ported from Frank's Bar (another fork of
-the same codebase, `~/code/franks-bar`, FRANKS-BAR.md « API keys » and « Two voice engines »), renamed and restyled.
-Flag `oculo_ai` (false upstream in common's `oculo_ai.xml`, true in `oculo_config.xml`); Android 6 or later (Keystore AES).
+Since 0.15.0 (Gemini, in Settings › System); since 0.16.0 its own category « AI », two key slots and four providers
+(review page `docs/mockups/ai-providers.html`). Optional: nothing changes without a key the user added himself. The
+owner's example: « trouve-moi la bande-annonce du dernier film de l'acteur principal d'Indiana Jones » finds the trailer
+of Harrison Ford's latest film. The key storage, the pairing, the speech engine and the first transport were ported from
+Frank's Bar (another fork of the same codebase, `~/code/franks-bar`, FRANKS-BAR.md « API keys » and « Two voice
+engines »), renamed and restyled. Flag `oculo_ai` (false upstream in common's `oculo_ai.xml`, true in
+`oculo_config.xml`); Android 6 or later (Keystore AES).
 
-**Providers.** `OculoAiProvider` (common `oculo/ai/`): `id()` (also the key's file name), `displayName()`, `accountName()`
-(« billed to your Google account »), `keyPageUrl()` / `keyPageLabel()`, `checkKey()` (one free call), `defaultBaseUrl()`,
-`smartSearch()` (a request in plain words to one YouTube search), and optional speech-to-text (`hasSpeechToText()`,
-`speechModel()`, `transcribe()`). `OculoAi.providers()` lists them; only `gemini/GeminiProvider` exists today. Adding one
-(Anthropic, OpenAI): a new class (its transport, key check, smart-search call and, if any, transcription), add it to
-`OculoAi.PROVIDERS`, and its name where a string needs it; storage, pairing page (provider name and key page come from the
-provider), key screen and settings rows take any provider. With several providers the « AI key » row would open a short
-chooser first (today it opens the one provider's screen). Anthropic has no speech-to-text: with only an Anthropic key the
-voice stays on Android's recognizer (or on Gemini when both keys are there). OpenAI has one (its audio transcription
-endpoint): « Voice recognition » then lists it next to Android and Gemini (`OculoAi.voiceChoices()`: Android + every
-provider with speech-to-text and a key). Smart search uses the first provider with a key (`OculoAi.active()`).
+**Providers** (common `oculo/ai/`, `OculoAi.providers()`, in the order offered). API facts checked in each provider's
+official documentation on 28 Nov. 2026; no real call was ever made while building (see « Not verified »).
 
-**Settings › System** (simple mode, `OculoAiSettings.addRows()` from `OculoSettingsModel.addOculoRows()`, before
-« Advanced mode »): « AI key » / « Clé d'IA » (value « Gemini · …a1b2 », « Gemini · refused », « Add it again » or « No key »;
-opens the key screen); once a key is there, « Voice recognition » / « Reconnaissance vocale » (Android / Gemini, default
-Gemini) and « Smart search » / « Recherche intelligente » (switch, on by default). Settings rebuilds its model when the key
-screen closes (window focus back), so the rows follow at once. Strings EN/FR in common's `values{,-fr}/oculo_ai.xml`.
+| Provider | Smart search (request in plain words → one YouTube search) | Speech-to-text | Key check (free) |
+|---|---|---|---|
+| Gemini (`gemini/GeminiProvider`) | `POST /v1beta/models/gemini-3.8-flash:generateContent`, Google Search grounding (`tools: [{googleSearch: {}}]`), thinking « low » | yes: `gemini-3.6-flash`, inline WAV, « words only » prompt, JSON `{"text"}` | `GET /v1beta/models?pageSize=1` |
+| OpenAI (`openai/OpenAiProvider`) | Responses API `POST /v1/responses`, `gpt-6.1-terra`, `tools: [{type: "web_search", search_context_size: "low"}]`, `reasoning.effort: "low"`, `store: false`; text read from `output[]` (`message` › `output_text`) | yes: `POST /v1/audio/transcriptions`, multipart (`file` WAV, `model=gpt-transcribe`, `prompt` = vocabulary hint, `response_format=json`) | `GET /v1/models` |
+| Anthropic (`anthropic/AnthropicProvider`) | `POST /v1/messages`, `claude-haiku-5-5` (fast, low cost), server tool `web_search_20250305` (`max_uses` 3; the dynamic-filtering versions run code first, slower for one short answer), `output_config.effort: "low"`, headers `x-api-key` + `anthropic-version: 2026-10-21`; text = the `text` blocks after the last search result | **no** (Anthropic has none) | `GET /v1/models?limit=1` |
+| OpenRouter (`openrouter/OpenRouterProvider`) | `POST /api/v1/chat/completions`, `google/gemini-3.8-flash` by default (any id can be typed, see below), `plugins: [{id: "web", max_results: 3}]` (native search when the model's company has one, else Exa), `reasoning: {effort: "low", exclude: true}` | yes: `POST /api/v1/audio/transcriptions`, JSON `input_audio {data: base64 WAV, format: "wav"}`, `model: openai/gpt-transcribe` | `GET /api/v1/key` |
 
-**Key screen** (`OculoAiKeyActivity`, flavor manifest, not exported; the sign-in screen's look: QR code on a white card,
-steps at right, address in light Abricot, code in Abricot, pills): states home (none / saved / refused / lost), pairing,
-done, expired, locked, nonet, error, confirm, verifying. Saved key: « Replace the key », « Check », « Remove the key »
-(confirmation, « Keep it » first and focused). A short text says the key is the user's own and calls are billed to his
-Google account (the free tier is usually enough). Storage and security, exactly Frank's Bar's design:
+Doc pages: Gemini (0.15.0); OpenAI `developers.openai.com/api/docs/guides/tools-web-search`, `…/guides/speech-to-text`,
+`…/guides/reasoning`, `…/guides/migrate-to-responses`, `…/models`, `…/models/gpt-6.1-terra`; Anthropic
+`platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool`, `…/docs/en/api/models/list` (and the
+claude-api reference for model ids, effort and API version 2026-10-21, which refuses sampling parameters); OpenRouter
+`openrouter.ai/docs/guides/features/web-search`, `…/guides/features/server-tools/web-search`,
+`…/guides/best-practices/reasoning-tokens`, `…/guides/overview/multimodal/audio`, `…/api/api-reference/stt/create-transcription`,
+`…/api/reference/limits`, and its public model list `openrouter.ai/api/v1/models?output_modalities=transcription`.
+OpenRouter's `openrouter:web_search` server tool is in beta and lets the model search several times: the `web` plugin
+(one search per request) fits the 8 s budget better. No provider gets a JSON schema next to its search tool (not
+documented as combinable everywhere): every answer is JSON in the text, parsed leniently (`OculoSmartResult`), with the
+same instructions for all (`OculoAiPrompts`: the request as data between guillemets, the app language, today's date).
+
+**Same rules for every provider:** 8 s for a smart search, 5 s for a transcription; any error → the exact words are
+searched with one short reason (or Android's recognizer takes the voice attempt); keyword queries never go to the AI
+(`OculoSmartQuery.looksNatural()`); 401 / 403 (and Google's 400 `API_KEY_INVALID`) mark the key « refused », 429 and
+OpenRouter's 402 (no credits) are quota failures; the key travels in a header only (`OculoAiHttp`, one transport for all,
+unit-tested against a local socket server); one log line per call (provider, model, duration, tokens), never the key nor
+the user's words.
+
+**Model ids, without touching code** (`OculoAiModels`, first match wins): debuggable builds,
+`model.<provider>.<smart|speech>=…` in the debug file below; OpenRouter only, the id typed in Settings › AI › « OpenRouter
+model » (advanced mode, shown when the main key is an OpenRouter one; empty = the default; a value that does not look like
+an id is refused with a toast); the build, `oculo.ai.model.<provider>.<smart|speech>=…` in `local.properties` (baked into
+`BuildConfig.OCULO_AI_MODELS` by common/build.gradle); else the provider's constants (`SMART_MODEL`, `STT_MODEL`).
+
+**Key slots** (`OculoAiSlot`): MAIN serves smart search, and the voice too unless the user turns on « Use a different key
+for voice »; then VOICE hears the mic. Each slot is one encrypted entry (`OculoAiKeys`, name `main` / `voice`) with its
+provider id beside it in preferences (`oculo_ai`, `slot.<id>.provider`). `OculoAi.smartBinding()` = MAIN;
+`OculoAi.speechCandidate()` = VOICE in split mode, else MAIN, and when that one's provider cannot hear, MAIN's when it can
+(an Anthropic key alone: none, Android's recognizer). « Voice recognition » offers Android and that provider, or, when
+no key can hear, says so plainly (« Anthropic can't hear voice, so Android's recognition is used. OK to add a voice
+key. ») and OK turns split mode on and opens the voice key screen. **0.15.0 → 0.16.0** (`OculoAi.migrate()`, once, at the
+first AI access): a `gemini` entry is decrypted and re-sealed as `main` (the name is the AES-GCM additional data), its
+« refused » mark kept, the provider set to gemini, the old entry removed; 0.15.0's voice choice « gemini » becomes « ai ».
+Checked on the emulator over a 0.15.0 install: `keys: 0.15.0 gemini key moved to the main slot`.
+
+**Adding a provider:** a class extending `OculoAiProvider` (its id, names, key page, `keyPrefix()`, `checkKey()`,
+`smartSearch()` and, if it can hear, `hasSpeechToText()` / `speechModel()` / `transcribe()`), built on `OculoAiHttp` and
+`OculoAiPrompts`; add it to `OculoAi.PROVIDERS`; a one-line « what it does » string (`oculo_ai_about_<id>`, EN/FR) and its
+case in `OculoAiKeyActivity.about()`; its prefix in `PREFIXES` of `pair.html` and in `scripts/ai/provision-key.mjs`; a
+route in `scripts/ai/ai-stub.mjs`; a test like `openai/OpenAiProviderTest`. Storage, pairing, slots, settings rows and
+the voice choice take any provider.
+
+**Settings › AI** (`OculoAiSettings.addRows()` / `addAdvancedRows()` from `OculoSettingsModel.addOculoRows()`, tile
+`OculoSettingsMap.T_AI`, between Remote & Devices and System, icon `oculo_settings_ic_ai`; hidden when the flag is off).
+Under the title, a two-line explanation (`Tile.description`). No key: « AI key » / « Clé d'IA » (« No key », summary
+« Gemini, OpenAI, Anthropic or OpenRouter. One key does everything. »). With a key: « AI key » (« OpenAI · …a1b2 »,
+« … · refused », « Add it again »), « Smart search » (switch, on by default), « Voice recognition », « Use a different key
+for voice » (switch); in split mode the first row is « Smart search key » and « Voice key » follows. The model is rebuilt
+when the key screen closes (window focus back), so the rows follow at once. Strings EN/FR in common's
+`values{,-fr}/oculo_ai.xml`; the category name in `oculo_settings.xml` and the flavor's FR strings.
+
+**Key screen** (`OculoAiKeyActivity`, intent extra `slot`, flavor manifest, not exported; the sign-in screen's look: QR
+code on a white card, steps at right, address in light Abricot, code in Abricot, pills). States: home (none / saved /
+refused / lost), **choose** (0.16.0), pairing, done, expired, locked, nonet, error, confirm, verifying. The service is
+chosen on the TV before the QR code: one pill per provider (the voice key: only those that can hear, with a line saying
+Anthropic is not offered), the focused one explained below it (what it does in Oculo, where its key is made); when
+replacing a key its service comes first, so OK keeps it. The QR code is then for that service and slot, so the pairing
+protocol is 0.15.0's, unchanged (the box's `name` is the slot). The focus always starts on the primary action (« Add a
+key » with no key, never « Back »; requested again once laid out). Saved key: « Replace the key » (→ choose), « Check »,
+« Remove the key » (confirmation, « Keep it » first and focused). The text says the key is the user's own and whose
+account is billed (« the free tier is usually enough » for Gemini only). With an Anthropic key alone, « Key saved » and
+« done » say the voice stays on Android's recognizer. Back from the QR code returns to the services. Storage and
+security, exactly Frank's Bar's design:
 
 - `OculoAiKeys`: AES-256-GCM (`keys/KeyBox`, `OAK1` | IV | ciphertext + tag, the name as additional data) by a Keystore key
   (alias `oculo.aikeys.v1`, not exportable, StrongBox if present, else TEE; logged once), ciphertext only in
-  `no_backup/oculo_ai_keys/<id>.key` (never backed up or transferred). Only the last 4 characters are ever shown. A value
-  that no longer opens is dropped (state LOST). A 400 `API_KEY_INVALID` / 401 / 403 marks it « refused ».
+  `no_backup/oculo_ai_keys/<slot>.key` (never backed up or transferred). Only the last 4 characters are ever shown. A value
+  that no longer opens is dropped (state LOST).
 - Pairing (`keys/PairingServer`, `KeyPairing`, `PairPage`): a server only while the QR code is on screen (stopped on Back,
   when the activity stops, once the key is saved, after 10 minutes), bound to the TV's LAN address, port 8737 when free;
   `GET /` (the page) and `POST /k` only, 8 KB limit, 5 s per client, Host check (DNS rebinding), `no-store`, strict CSP.
   Single-use 8-character code (Crockford, 40 bits) in the QR code's `#fragment` (never sent), sealed inside the box with the
   key: ECIES P-256 + HKDF-SHA256 (info `oculo key v1`) + AES-256-GCM, by Paul Miller's noble libraries bundled into
   `assets/oculo/keys/seal.js` (`tools/keys-web/`; plain HTTP has no WebCrypto). 5 wrong codes lock the session. The TV
-  checks the key with the provider (Gemini: `GET /v1beta/models?pageSize=1`, free) before storing it.
-- No key in the APK, logs, intents or tracked files. `OculoAi.apiKey()` is the only reader; keys travel in a header only.
-- The phone page (`assets/oculo/keys/pair.html`, EN/FR from the app's language) uses the phone's fonts and Oculo's
-  colors; preview `docs/mockups/0.15.0/built/16-phone-page-en.png`.
+  checks the key with the chosen provider before storing it in the slot (`OculoAi.putKey()`).
+- No key in the APK, logs, intents or tracked files. `OculoAi.apiKey(binding)` is the only reader.
+- The phone page (`assets/oculo/keys/pair.html`, EN/FR from the app's language) names the service, says whose account is
+  billed (the free tier line for Gemini only) and, for the voice key, that it is « for voice search ». When the pasted key
+  starts like another service's (`AIza` Google, `sk-ant-` Anthropic, `sk-or-` OpenRouter, `sk-` OpenAI) it says so once
+  (« This key looks like it comes from Anthropic, but the TV is waiting for a key from OpenAI… »); a second press sends it
+  anyway (a hint, the TV's check decides). Previews `docs/mockups/0.16.0/built/05-…`, `06-…`, `20-…`.
 
-**Voice** (`OculoVoiceSearch`, hooked in `SearchSupportFragment`): when a provider with speech-to-text is chosen and has a
-key, the search mic (search screen orb, and the top bar's mic, which opens search listening) records in Oculo
-(`stt/VoiceRecorder`, 16 kHz mono, `VOICE_RECOGNITION` source), end of speech by silence (`stt/Vad`: 0.8 s after speech,
-7 s with nothing said, 12 s at most; OK or the mic again ends at once, Back cancels), then one `generateContent` call
-(`gemini-3.6-flash`, Frank's Bar's speech model, inline WAV, « words only » prompt for a YouTube app, thinking minimal,
-JSON `{"text"}`, 5 s deadline). The words go into the field and are submitted, like Android's. A card in the middle shows a
-mic disc that follows the level, « Listening… » then « Writing it down… », and « Voice recognition: Gemini ». RECORD_AUDIO
-is asked at runtime when missing (upstream's permission callback starts the search again). Never a dead end: any provider
-failure gives Android's recognizer for that attempt (upstream's path, listening again) with one sentence on the card
-(« Gemini isn't answering: Android's recognition takes over. Say it again. »); a microphone that gives nothing does too,
-and twice in a row puts « Voice recognition » back on Android by itself (as in Frank's Bar). Not ported: the early call at
-the first 300 ms of silence and the vocabulary hint (Frank's Bar-specific).
+**Voice** (`OculoVoiceSearch`, hooked in `SearchSupportFragment`): when the voice engine is the AI and a key can hear
+(`OculoAi.speechBinding()`), the search mic records in Oculo (`stt/VoiceRecorder`, 16 kHz mono, `VOICE_RECOGNITION`
+source), end of speech by silence (`stt/Vad`: 0.8 s after speech, 7 s with nothing said, 12 s at most; OK or the mic again
+ends at once, Back cancels), then one transcription call. The words go into the field and are submitted, like Android's.
+A card shows a mic disc that follows the level, « Listening… » then « Writing it down… », and « Voice recognition:
+OpenAI ». RECORD_AUDIO is asked at runtime when missing. Never a dead end: any provider failure gives Android's
+recognizer for that attempt with one sentence on the card; a microphone that gives nothing twice in a row puts « Voice
+recognition » back on Android by itself.
 
-**Smart search** (`OculoSmartSearch`, hooked in `SearchSupportFragment` / `SearchTagsFragment`): every search (typed,
-spoken, or from another app's search intent) goes through `OculoSmartQuery.looksNatural()` first: natural when, with 3
-words or more, it starts like a request or a question (FR/EN/ES: « trouve-moi », « mets », « quel », « find », « show me »,
-« what »…; not « how to » / « comment faire »), holds a phrase that needs knowledge or a date (« dernier », « latest »,
-« acteur principal », « who plays », « du film »…), ends with « ? », or has 9 words or more. Keywords (« lofi », « harrison
-ford trailer ») go straight to YouTube as before. A natural request goes to the provider: Gemini `gemini-3.8-flash`
-(Frank's Bar's Flash model), Google Search grounding, thinking low, the request as data between guillemets, the app
-language and today's date (so « latest » is today's), JSON in the text (`query`, `understood`, `title`, `channel`; no
-response schema, which is not combined with the search tool), parsed leniently (`OculoSmartResult`). Oculo then runs the
-normal YouTube search with `query`. On screen, a line under the search bar: a spinner and « Understanding your
-request… », then « Search: Harrison Ford — <film>, official trailer » over « Searched on YouTube: … », with a pill « Search
-the exact words » (then « Back to the smart search »), there from the first moment. Down from the field reaches the pill,
-down again the results; when upstream hides the bar (focus in the results) the line takes the bar's place while the first
-two rows are selected. 8 s without an answer, or any error: the exact words are searched with one line saying why
-(« Smart search unavailable (no answer in time): searching your exact words. »). A query the model returns unchanged shows
-no line. Typing in the field hides it. When the answer names an expected title or channel, the matching video among the
-first 20 moves to the front of the first row (`prefer()`).
+**Smart search** (`OculoSmartSearch`, hooked in `SearchSupportFragment` / `SearchTagsFragment`), unchanged from 0.15.0
+except that it uses the MAIN key's provider: natural requests only, a line under the search bar (spinner and
+« Understanding your request… », then « Search: … » over « Searched on YouTube: … », with « Search the exact words »),
+8 s then the exact words with a reason, the expected title or channel moved to the front of the first row.
 
-**Logs** (`adb logcat -s OculoAI`): one line per call with model, time and tokens, never a key nor the user's words:
-`smart: gemini gemini-3.8-flash 3120 ms (in 820 tok, 0 cached, out 144, 1 searches)`, `voice: gemini gemini-3.6-flash 1616 ms
-(in 1650 tok, 0 cached, out 48, audio 1.7 s, 53 kB, end by silence, 7 words)`, `smart: … failed after 8 ms: http (500)`,
-`keys: gemini check -> OK`, `keys: Keystore key created (TEE)`.
+**Logs** (`adb logcat -s OculoAI`): `smart: anthropic claude-haiku-5-5 7 ms (in 6039 tok, 0 cached, out 120, 1 searches)`,
+`smart: openrouter anthropic/claude-haiku-5.5 8 ms (in 1300 tok, 0 cached, out 80, 1 sources)`, `voice: openai
+gpt-transcribe 22 ms (in 120 tok, 0 cached, out 22, audio 4.6 s, 144 kB, end by silence, 11 words)`, `voice: openrouter
+openai/gpt-transcribe 237 ms (…, $0.00013, …)`, `smart: anthropic claude-haiku-5-5 failed after 8003 ms: timeout`,
+`keys: openai check -> OK (main slot)`, `keys: main slot now openai`, `keys: 0.15.0 gemini key moved to the main slot`.
 
 **Emulator demo without any real call.** A debuggable build reads `/data/local/tmp/oculo-ai-debug.properties` (a release
-build never does): `baseUrl=` sends every call (key check included) to a local stand-in, `voiceWav=` makes the mic hear a
-16 kHz mono WAV.
+build never does): `stub=http://10.0.2.2:8799` sends every call of every provider (key checks included) to the local
+stand-in `scripts/ai/ai-stub.mjs` (at `/<provider id>` + the path of the real base URL; answers shaped like each
+provider's documented ones), `baseUrl.<provider>=` replaces one provider's base URL, `model.<provider>.<smart|speech>=`
+a model, `voiceWav=` makes the mic hear a 16 kHz mono WAV.
 
 ```bash
-node scripts/ai/gemini-stub.mjs --port 8799            # --delay 2500, --fail timeout|401|429|500|garbage
-printf 'baseUrl=http://10.0.2.2:8799/v1beta\nvoiceWav=/data/local/tmp/voice.wav\n' > /tmp/p
+node scripts/ai/ai-stub.mjs --port 8799                # --delay 2500, --fail timeout|401|402|429|500|garbage
+printf 'stub=http://10.0.2.2:8799\nvoiceWav=/data/local/tmp/voice.wav\n' > /tmp/p
 adb -s emulator-5600 push /tmp/p /data/local/tmp/oculo-ai-debug.properties
 adb -s emulator-5600 shell chmod 644 /data/local/tmp/oculo-ai-debug.properties
-# Settings › System › AI key › Add a key, then (fake key, emulators only):
-node scripts/ai/pair-emulator.mjs --serial emulator-5600
+# Settings › AI › AI key (or Voice key) › Add a key › a service, then (a fake key in that service's format, emulators only):
+node scripts/ai/pair-emulator.mjs --serial emulator-5600          # --refused: a key the stub's check refuses
 adb -s emulator-5600 shell "am start -a android.intent.action.VIEW -d 'youtube://search?query=show+me+the+trailer+of+the+latest+film+of+the+lead+actor+of+Indiana+Jones' com.francoisauger.oculo"
 ```
 
 The stub's film is canned test data. `adb shell dumpsys activity com.francoisauger.oculo/com.liskovsoft.smartyoutubetv2.tv.oculo.ai.OculoAiKeyActivity oculo-pairing`
-prints the running pairing (address, code, session, public key; DUMP permission only). Screenshots of the whole flow:
-`docs/mockups/0.15.0/built/` (review page `docs/mockups/gemini-search.html`).
+prints the running pairing (address, code, session, public key, slot as `name`, `provider`; DUMP permission only).
+`scripts/ai/provision-key.mjs --serial <s> [--slot main|voice] [--provider …]` hands a real key from the Mac to a TV
+showing the QR code (key read from a file, never the command line; refuses a pairing for another slot or service, or a key
+that looks like another service's). Screenshots: `docs/mockups/0.16.0/built/` (0.15.0's in `docs/mockups/0.15.0/built/`).
 
 **Tests** (`./gradlew :common:testStfdroidDebugUnitTest --tests 'com.liskovsoft.smartyoutubetv2.common.oculo.*'`):
-`ai/OculoSmartQueryTest` (keywords vs requests), `ai/OculoSmartResultTest` (lenient JSON, one-line fields, no query =
-plain search), `ai/gemini/GeminiProviderTest` (smart and speech request bodies, fake answers), `ai/gemini/GeminiApiTest`
-(against a local socket stub: key in the header only, status → failure kind, deadline, key check, a whole smart search),
-`ai/keys/*` (storage format, the protocol against a vector sealed by the shipped `seal.js`, the server over loopback, the
-page template), `ai/stt/VadWavTest`. The vector: `node tools/keys-web/make-vector.mjs` (no npm install needed);
-rebuilding `seal.js`: `cd tools/keys-web && npm ci && node build.mjs`.
+`ai/OculoAiCoreTest` (the four providers, slots, model overrides, the stub address, base64, multipart, prompts),
+`ai/openai/OpenAiProviderTest`, `ai/anthropic/AnthropicProviderTest`, `ai/openrouter/OpenRouterProviderTest` (request
+bodies, fake answers in each documented shape, refusals and empty answers, status → failure kind, deadline, key check,
+transcription bodies, the key in its header only, all against `ai/StubHttp`), `ai/gemini/*` (0.15.0's), `ai/keys/*`,
+`ai/stt/VadWavTest`, `ai/OculoSmartQueryTest`, `ai/OculoSmartResultTest`, `settings/OculoSettingsMapTest` (no upstream
+setting in AI, the tile arrays line up).
 
-**Not verified:** real Gemini calls (never made while building: the prompts, the grounding and the 8 s budget are
-untested against the real model), the real TV microphone and remote (the emulator heard a synthetic WAV), the Keystore
-on the TV (the emulator's is software).
+**Not verified:** every real provider call (never made while building: request shapes, model ids, the web search tools,
+the 8 s budget and the answers' real shape are checked against the docs and fake answers only; in particular OpenAI's
+`gpt-6.1-terra` with web search at « low » effort, Anthropic's Haiku 5.5 with the basic web search tool, OpenRouter's
+plugin with the default model and with typed ones, and the transcription models' quality on a TV's French), each
+service's key page address beyond its documentation, the real TV microphone and remote, the Keystore on the TV (the
+emulator's is software), and the 0.15.0 → 0.16.0 migration on the owner's TV (checked on the emulator with a fake key).
 
 ## Typography
 

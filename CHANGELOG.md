@@ -4,6 +4,14 @@ Shown by the in-app updater (« Update available » panel) and used as the GitHu
 `scripts/publish-release.sh`. One section per version, `## MAJOR.MINOR.PATCH`, then short user-facing bullets
 (`- `), in French. Newest first. Everything outside the bullets (this paragraph, sub-headings) is ignored.
 
+## 0.16.0
+
+- L'IA a sa propre section dans les Réglages : Réglages › IA regroupe la clé, la recherche intelligente et la reconnaissance vocale, avec une courte explication.
+- Quatre services au choix : Gemini, OpenAI, Anthropic et OpenRouter (une seule clé pour les modèles de plusieurs compagnies). La télé te demande le service avant d'afficher le code QR, et la page du téléphone te prévient si la clé collée semble venir d'un autre service.
+- Une seule clé fait tout par défaut. « Une autre clé pour la voix » ajoute une deuxième clé, seulement pour le micro de la recherche.
+- Anthropic n'entend pas la voix : avec une clé Anthropic seule, le micro reste sur la reconnaissance d'Android, et les Réglages le disent clairement en offrant d'ajouter une clé pour la voix.
+- Ta clé Gemini de la version 0.15.0 est gardée telle quelle, rien à refaire.
+
 ## 0.15.0
 
 - Clé d'IA (facultatif) : ajoute ta propre clé Gemini depuis ton téléphone (Réglages › Système › Clé d'IA, code QR), gardée chiffrée sur la télé. Les appels sont facturés à ton compte Google ; l'offre gratuite suffit d'habitude. Gemini aujourd'hui ; Anthropic et OpenAI sont prévus.
