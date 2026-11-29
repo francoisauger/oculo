@@ -16,7 +16,7 @@ Oculo is a free, open-source YouTube client for Android TV and Google TV, with a
 |:---:|:---:|
 | ![Smart search: "Search: Harrison Ford — Captain America: Brave New World, official trailer", with a "Search the exact words" button](images/oculo/smart-search.jpg) | ![AI key: the chosen service, a QR code and a one-time code to send your key from a phone](images/oculo/ai-key.jpg) |
 | Smart search: what was understood, and the exact words one click away | AI key: choose the service, then send the key from your phone with a QR code |
-| ![Shorts section: a grid of vertical Shorts cards](images/oculo/shorts.jpg) | ![Seek bar split into chapters, with SponsorBlock segments](images/oculo/player-chapters.jpg) |
+| ![Shorts section: a grid of vertical Shorts cards](images/oculo/shorts.jpg) | ![The player bar on one row: channel and pills at left, play / pause in the center, actions and the gear at right](images/oculo/player-bar.jpg) |
 | Shorts | Chapters and SponsorBlock segments on the seek bar |
 | ![Settings, Playback category](images/oculo/settings.jpg) | |
 | Settings | |
@@ -35,7 +35,7 @@ Screenshots taken on the Android TV emulator, signed out. The smart search shot 
 - **Sleep timer:** in the player's panel: 15, 30, 45, 60 or 90 minutes, or end of the video, with a « Still watching? » notice before pausing.
 - **Screensaver:** after 5 minutes without a key press, a clock, the date and thumbnails already in the app's cache (no extra requests), moving slowly against burn-in.
 - **Shorts:** a Shorts section in the left rail (a grid of vertical cards), Shorts rows in search results and wherever YouTube offers them, played in the regular player, with optional looping (advanced mode); or hide Shorts everywhere or per place (Home, Subscriptions, search, history…) in Settings › SponsorBlock & Filters.
-- **Player:** the seek bar is split into chapters and shows SponsorBlock segments at the same time; the current chapter's name shows by the time; optional Up key for the next chapter (advanced mode); original audio track by default instead of « voice boost » mixes.
+- **Player:** one row of buttons under the progress bar, in three groups as in the YouTube app (channel, Description and Subscribe at left; previous, play / pause, next in the center; like, dislike, comments, save, subtitles and the gear at right), with the focus on play / pause when it appears; the gear opens « Settings & more » (quality, speed, playback mode, sleep timer, video stats and every button you took off the bar); choose what sits on the bar in Settings › Playback › Player buttons (up to 12). The seek bar is split into chapters and shows SponsorBlock segments at the same time; the current chapter's name shows by the time; optional Up key for the next chapter (advanced mode); original audio track by default instead of « voice boost » mixes.
 - **Watch later:** first item of a video's long-press menu, with a confirmation.
 - **Less background work:** no Android TV home-screen channels service (it ran every 15 minutes even with the app closed); no Firebase or Crashlytics.
 - **Updates:** from Oculo's own GitHub Releases, signed with Oculo's key (see [Updates](#updates)).

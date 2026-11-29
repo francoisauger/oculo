@@ -4,6 +4,14 @@ Shown by the in-app updater (« Update available » panel) and used as the GitHu
 `scripts/publish-release.sh`. One section per version, `## MAJOR.MINOR.PATCH`, then short user-facing bullets
 (`- `), in French. Newest first. Everything outside the bullets (this paragraph, sub-headings) is ignored.
 
+## 0.17.0
+
+- Nouvelle barre du lecteur, sur une seule rangée sous la barre de progression, comme dans l'app YouTube : la chaîne, « Description » et « S'abonner » à gauche ; précédente, lecture / pause et suivante au centre ; j'aime, je n'aime pas, commentaires, enregistrer, sous-titres et la roue à droite.
+- Quand la barre apparaît, le focus est sur lecture / pause. Haut : la barre de progression ; bas : les suggestions. Gauche / droite, barre cachée, avance et recule comme avant.
+- Le bouton qui a le focus devient un disque blanc, avec son nom (ou le nombre de j'aime) dessous.
+- La roue ouvre « Réglages et plus » : qualité, vitesse, mode de lecture, minuterie de sommeil, lecture en arrière-plan, écran éteint, recherche, statistiques vidéo, et tout bouton retiré de la barre.
+- Réglages › Lecture › Boutons du lecteur : choisis ce qui reste sur la barre, par groupe (12 au plus), avec « Rétablir par défaut ».
+
 ## 0.16.0
 
 - L'IA a sa propre section dans les Réglages : Réglages › IA regroupe la clé, la recherche intelligente et la reconnaissance vocale, avec une courte explication.

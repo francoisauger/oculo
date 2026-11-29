@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oculo 0.17.0 · Barre du lecteur</title>
+<style>
+:root { --bg:#0c1112; --text:#f1f1f1; --muted:#aaaaaa; --teal:#22d3c8; --abricot:#ffa25c; --line:rgba(255,255,255,.12); }
+* { box-sizing:border-box; }
+body { margin:0; background:radial-gradient(90% 40% at 85% -5%, rgba(50,230,220,.16), rgba(50,230,220,0) 70%), var(--bg); color:var(--text); font:16px/1.5 Roboto, system-ui, -apple-system, sans-serif; }
+main { max-width:1280px; margin:0 auto; padding:32px 16px 64px; }
+h1 { font:500 30px/1.2 "Roboto Condensed", Roboto, system-ui, sans-serif; margin:0; }
+h1 span { color:var(--teal); }
+p { color:var(--muted); max-width:860px; }
+p b { color:var(--text); font-weight:500; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(380px, 1fr)); gap:20px; margin-top:28px; }
+figure { margin:0; background:#141b1d; border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+figure img { display:block; width:100%; height:auto; background:#000; }
+figcaption { padding:10px 14px 14px; color:var(--muted); font-size:14px; }
+figcaption b { color:var(--abricot); font-weight:500; margin-right:6px; }
+@media (max-width:440px) { .grid { grid-template-columns:1fr; } }
+h2 { font:500 21px/1.3 "Roboto Condensed", Roboto, system-ui, sans-serif; margin:40px 0 0; color:var(--text); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Oculo 0.17.0 · <span>La barre du lecteur, construite</span></h1>
+  <p>Option A « Trois groupes » de <a href="player-bar.html" style="color:var(--teal)">la planche</a>, codée. Émulateur Google TV 14 (sans interface), 1080p, <b>compte non connecté</b>, vidéos publiques (Big Buck Bunny de la fondation Blender, un direct de NamibiaCam, un Short).</p>
+  <p><b>Non connecté :</b> J’aime et Je n’aime pas disent « Signed users only » ; S’abonner fonctionne (abonnement local, comme SmartTube) ; Enregistrer ouvre la liste de SmartTube, vide sans compte. Comportements d’origine gardés.</p>
+  <div class="grid">
+    <figure><img src="0.17.0/built/00-before-0.16.jpg" alt="Avant (0.16.0)" loading="lazy"><figcaption><b>Avant (0.16.0)</b>Deux rangées de 9 boutons, au-dessus et sous la barre de progression ; le focus sur la barre.</figcaption></figure>
+    <figure><img src="0.17.0/built/01-bar-focus-pause.png" alt="Après · la barre apparaît" loading="lazy"><figcaption><b>Après · la barre apparaît</b>Une seule rangée sous la barre, trois groupes. OK fait apparaître la barre avec le focus sur Lecture / Pause (disque blanc, nom dessous).</figcaption></figure>
+    <figure><img src="0.17.0/built/02-focus-like-count.png" alt="Focus sur J’aime" loading="lazy"><figcaption><b>Focus sur J’aime</b>Le nombre de J’aime sous le bouton. Les actions sont dans une pastille, les sous-titres et la roue dans une autre.</figcaption></figure>
+    <figure><img src="0.17.0/built/03-focus-progress-bar.png" alt="Haut : la barre de progression" loading="lazy"><figcaption><b>Haut : la barre de progression</b>Elle grossit avec son curseur ; gauche / droite avancent ou reculent comme avant. Bas ramène au dernier bouton.</figcaption></figure>
+    <figure><img src="0.17.0/built/04-seek-from-hidden.png" alt="Barre cachée : gauche / droite" loading="lazy"><figcaption><b>Barre cachée : gauche / droite</b>Le focus reste sur la barre de progression quand tout est caché : la flèche avance tout de suite, avec l’aperçu.</figcaption></figure>
+    <figure><img src="0.17.0/built/05-gear-panel.png" alt="La roue : « Settings & more »" loading="lazy"><figcaption><b>La roue : « Settings & more »</b>Le panneau arrondi de droite, avec en haut Qualité, Vitesse, Mode de lecture, Arrière-plan, Écran éteint, Recherche, Minuterie, Statistiques vidéo, puis les autres boutons retirés.</figcaption></figure>
+    <figure><img src="0.17.0/built/06-settings-player-buttons.png" alt="Réglages › Lecture › Player buttons" loading="lazy"><figcaption><b>Réglages › Lecture › Player buttons</b>En mode simple, par groupes (Channel &amp; info, Playback, Actions, More…), un interrupteur par bouton, « 12 of 12 ».</figcaption></figure>
+    <figure><img src="0.17.0/built/07-settings-cap-note.png" alt="Le plafond de 12" loading="lazy"><figcaption><b>Le plafond de 12</b>Au-delà de 12, l’interrupteur reste éteint et une note dit pourquoi ; la description de la page aussi.</figcaption></figure>
+    <figure><img src="0.17.0/built/09-settings-gear-reset.png" alt="La roue toujours là, et Reset" loading="lazy"><figcaption><b>La roue toujours là, et Reset</b>La roue ne se retire pas ; les statistiques vidéo sont toujours dans son panneau. « Reset to default » remet les 12 boutons.</figcaption></figure>
+    <figure><img src="0.17.0/built/08-custom-bar-speed-no-like.png" alt="Une barre personnalisée" loading="lazy"><figcaption><b>Une barre personnalisée</b>J’aime retiré, Vitesse ajoutée : la vitesse rejoint le groupe du centre, J’aime passe dans le panneau de la roue.</figcaption></figure>
+    <figure><img src="0.17.0/built/10-chapters.png" alt="Chapitres" loading="lazy"><figcaption><b>Chapitres</b>Le nom du chapitre suit maintenant le temps, à gauche ; les chapitres découpent toujours la barre.</figcaption></figure>
+    <figure><img src="0.17.0/built/11-live.png" alt="Direct" loading="lazy"><figcaption><b>Direct</b>Même barre ; Commentaires ouvre le clavardage du direct.</figcaption></figure>
+    <figure><img src="0.17.0/built/12-short.png" alt="Short" loading="lazy"><figcaption><b>Short</b>Même barre pour un Short lu dans le lecteur.</figcaption></figure>
+  </div>
+  <h2>À vérifier sur la télé</h2>
+  <p>La vraie télécommande (OK, flèches, appuis longs, touches ⏯ ⏭ ⏮), les tailles sur l’écran de la TCL, le compte connecté (nombre de J’aime, avatar, J’aime / S’abonner / Enregistrer).</p>
+</main>
+</body>
+</html>
