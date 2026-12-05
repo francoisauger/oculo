@@ -27,12 +27,53 @@ const COPY = {
   en: {
     path: '', other: { href: 'fr/', lang: 'fr', label: 'Français' },
     title: 'Oculo: a calm video app for Android TV',
-    description: 'Oculo is a free, open-source app for Android TV and Google TV, with an interface made for the remote: a refined interface, Continue watching, SponsorBlock, no tracking.',
+    description: 'Oculo is a free, open-source app for Android TV and Google TV, made for the remote: optional AI search in plain words with your own key, a one-row player bar, Continue watching, SponsorBlock, no tracking.',
     skip: 'Skip to content', home: 'Oculo, home', navLabel: 'Main',
-    nav: ['Features', 'Privacy', 'Source', 'Install'],
+    nav: ['Features', 'Privacy', 'Source', 'Install'], navAi: 'AI search',
     h1: 'Your videos, on the big screen.',
     lead: 'Oculo is a free, open-source app for Android TV and Google TV. It plays YouTube in a calm interface made for the remote and readable from the couch.',
     cta: 'How to install', ctaHref: 'install/', cta2: 'View the code on GitHub',
+    teaser: {
+      tag: 'New · optional AI search',
+      q: '“Find me the trailer of the latest film of the lead actor of Indiana Jones”',
+      a: 'Ask like that, by voice or by typing, with your own AI key: Oculo finds the trailer of Harrison Ford’s latest film.',
+      more: 'How it works',
+    },
+    ai: {
+      eyebrow: 'AI search, with your own key',
+      h: 'Ask for a video in plain words.',
+      intro: [
+        'Add an AI key and the search understands whole sentences. Ask for “the trailer of the latest film of the lead actor of Indiana Jones”: the AI works out that the actor is Harrison Ford and which of his films came out last, and Oculo searches for its trailer.',
+        'Oculo shows what it understood, and “Search the exact words” stays one click away. Without a key, nothing changes.',
+      ],
+      shot: ['smart-search.webp', 'Oculo after a request in plain words. At the top: “Search: Harrison Ford — Captain America: Brave New World, official trailer”, a “Search the exact words” button, then the trailers found.', 'What Oculo understood is at the top, with the exact words one click away.'],
+      points: [
+        ['By voice or by typing', 'Type the sentence, or press the mic and say it. With Gemini, OpenAI or OpenRouter, the AI hears your voice too. Anthropic has no speech-to-text, so with an Anthropic key the mic stays on Android’s recognizer.'],
+        ['Today’s answers', 'Each service runs its own web search before it answers, so “latest” means the latest today, not the latest when the model was trained.'],
+        ['No key, no change', 'Search works as it always did. Plain keywords never go to the AI, even with a key.'],
+      ],
+      servicesH: 'Four services',
+      services: [['Gemini', 'Search and voice'], ['OpenAI', 'Search and voice'], ['OpenRouter', 'Search and voice'], ['Anthropic', 'Search; the mic stays on Android']],
+      keyH: 'Your key, added from your phone',
+      key: [
+        'In Settings › AI, choose the service. The TV shows a QR code: scan it, paste your key on your phone, and it goes to the TV.',
+        'The key is kept encrypted on the TV, and only its last 4 characters are ever shown. One key does everything; a second key just for the voice is possible.',
+        'Calls are billed to your own account with that service.',
+      ],
+      keyShot: ['ai-key.webp', 'The AI key screen for OpenAI: a QR code, the address to open on the phone, a one-time code and “Paste your key and send it to the TV”.', 'The key screen: scan, paste, done.'],
+    },
+    newH: 'Also new',
+    feats: [
+      ['player-bar.webp', 'The player, on one row', [
+        'Under the progress bar, one row of buttons in three groups, as in the YouTube app: the channel, Description and Subscribe at left; previous, play / pause and next in the middle; like, dislike, comments, save, subtitles and the gear at right.',
+        'When the bar appears, the focus is on play / pause. The focused button turns into a white disc, with its name under it.',
+        'The gear opens “Settings &amp; more”: quality, speed, playback mode, sleep timer, and every button you took off the bar. Choose what stays on the bar in Settings › Playback › Player buttons, up to 12.',
+      ], 'The player bar, the focus on play / pause.', 'Video: Big Buck Bunny, Blender Foundation (CC BY).'],
+      ['shorts.webp', 'Shorts, in their own section', [
+        'A Shorts section in the left rail shows them as a grid of vertical cards, and they play in the regular player.',
+        'Rather not see them? Hide Shorts everywhere, or only in some places, in Settings › SponsorBlock &amp; Filters.',
+      ], 'The Shorts section: a grid of vertical cards, the left rail at left.', ''],
+    ],
     heroTv: 'The Oculo home screen. The arrow keys move the selection.',
     keys: 'This TV works. Click it, then try the arrow keys.', touch: 'This TV works. Tap a video.',
     tourTv: 'Oculo, showing the feature described beside it',
@@ -40,7 +81,7 @@ const COPY = {
       ['continue', 'Pick up where you left off', ['The Continue watching row keeps what you started in the last 48 hours and did not finish. It is built from what is on the TV, with no network call.', 'Long-press a video and it stops showing up there.']],
       ['glow', 'Free, and made with care', ['Open source does not have to look unfinished. Every screen was redrawn with the same attention: calm colors, clear type, smooth movement.', 'Easy to follow from the couch, and easy on the eyes.']],
       ['remote', 'Made for a remote', ['One press left opens the sections. One press up reaches search, by voice or by typing. The clock stays in its corner.']],
-      ['player', 'Sponsor segments skip themselves', ['SponsorBlock skips the segments its community has flagged. A small notice says so, then gets out of the way.']],
+      ['player', 'Sponsor segments skip themselves', ['SponsorBlock skips the segments its community has flagged. A small notice says so, then gets out of the way.', 'The progress bar shows the chapters and those segments together.']],
       ['signin', 'Nothing leaves the TV without a reason', ['No analytics, no crash reports. Even the sign-in QR code is made on the TV instead of by an outside service.']],
     ],
     talksH: 'What Oculo talks to',
@@ -51,7 +92,7 @@ const COPY = {
       ['SponsorBlock', 'At each video, until you turn it off', 'The ID of the video. Read only: Oculo never votes.'],
       ['Return YouTube Dislike', 'At each video, until you turn it off', 'The ID of the video.'],
       ['Your TV’s speech service', 'When you press the mic, unless an AI key hears your voice', 'Your voice, handled by the TV itself. Oculo only receives the text.'],
-      ['The AI service of your key (Gemini, OpenAI, Anthropic or OpenRouter)', 'Only if you add a key: at a search in plain words, and at the mic if your key hears your voice', 'Your search sentence; with voice, your recording. Sent with your own key, billed to your account. Searches with plain keywords never go there.'],
+      ['The AI service of your key (Gemini, OpenAI, Anthropic or OpenRouter)', 'Only if you add a key: once to check it, then at a search in plain words, and at the mic if your key hears your voice', 'Your search sentence; with voice, your recording. Sent with your own key, billed to your account. Searches with plain keywords never go there.'],
       ['GitHub', 'At launch, to look for an update', 'Nothing about you or your TV.'],
       ['Analytics and crash reports', 'Never', 'That code is not in the app.', true],
       ['QR code services', 'Never', 'The codes are drawn on the TV.', true],
@@ -76,12 +117,53 @@ const COPY = {
   fr: {
     path: 'fr/', other: { href: '../', lang: 'en', label: 'English' },
     title: 'Oculo : une app vidéo calme pour Android TV',
-    description: 'Oculo est une app libre et gratuite pour Android TV et Google TV, avec une interface faite pour la télécommande : une interface soignée, Continuer à regarder, SponsorBlock, aucun pistage.',
+    description: 'Oculo est une app libre et gratuite pour Android TV et Google TV, faite pour la télécommande : recherche par IA facultative avec votre propre clé, barre du lecteur sur une rangée, Continuer à regarder, SponsorBlock, aucun pistage.',
     skip: 'Aller au contenu', home: 'Oculo, accueil', navLabel: 'Principale',
-    nav: ['Fonctions', 'Vie privée', 'Code source'],
+    nav: ['Fonctions', 'Vie privée', 'Code source'], navAi: 'Recherche IA',
     h1: 'Vos vidéos, sur le grand écran.',
     lead: 'Oculo est une app libre et gratuite pour Android TV et Google TV. Elle lit YouTube dans une interface calme, faite pour la télécommande et lisible du divan.',
     cta: 'Voir le code sur GitHub', ctaNote: 'Installation : à la sortie de la version 1.0.',
+    teaser: {
+      tag: 'Nouveau · recherche par IA, facultative',
+      q: '« Trouve-moi la bande-annonce du dernier film de l’acteur principal d’Indiana Jones »',
+      a: 'Demandez comme ça, à la voix ou au clavier, avec votre propre clé d’IA : Oculo trouve la bande-annonce du dernier film de Harrison Ford.',
+      more: 'Comment ça marche',
+    },
+    ai: {
+      eyebrow: 'Recherche par IA, avec votre propre clé',
+      h: 'Demandez une vidéo dans vos mots.',
+      intro: [
+        'Ajoutez une clé d’IA et la recherche comprend les phrases entières. Demandez « la bande-annonce du dernier film de l’acteur principal d’Indiana Jones » : l’IA trouve que l’acteur est Harrison Ford et lequel de ses films est sorti en dernier, puis Oculo cherche sa bande-annonce.',
+        'Oculo affiche ce qu’il a compris, et « Chercher les mots exacts » reste à un clic. Sans clé, rien ne change.',
+      ],
+      shot: ['smart-search-fr.webp', 'Oculo après une demande en phrase. En haut : « Recherche : Harrison Ford — Captain America: Brave New World, bande-annonce », un bouton « Chercher les mots exacts », puis les bandes-annonces trouvées.', 'Ce qu’Oculo a compris est en haut, et les mots exacts restent à un clic.'],
+      points: [
+        ['À la voix ou au clavier', 'Tapez la phrase, ou appuyez sur le micro et dites-la. Avec Gemini, OpenAI ou OpenRouter, l’IA entend aussi votre voix. Anthropic n’a pas de reconnaissance vocale : avec une clé Anthropic, le micro reste sur la reconnaissance d’Android.'],
+        ['Des réponses d’aujourd’hui', 'Chaque service fait sa propre recherche sur le web avant de répondre : « dernier » veut dire le plus récent aujourd’hui, pas à la date où le modèle a été entraîné.'],
+        ['Sans clé, rien ne change', 'La recherche fonctionne comme avant. Les simples mots-clés ne vont jamais à l’IA, même avec une clé.'],
+      ],
+      servicesH: 'Quatre services',
+      services: [['Gemini', 'Recherche et voix'], ['OpenAI', 'Recherche et voix'], ['OpenRouter', 'Recherche et voix'], ['Anthropic', 'Recherche ; le micro reste sur Android']],
+      keyH: 'Votre clé, ajoutée depuis votre téléphone',
+      key: [
+        'Dans Paramètres › IA, choisissez le service. La télé affiche un code QR : balayez-le, collez votre clé sur votre téléphone, et elle part vers la télé.',
+        'La clé est gardée chiffrée sur la télé, et seuls ses 4 derniers caractères sont affichés. Une seule clé fait tout ; une deuxième clé, seulement pour la voix, est possible.',
+        'Les appels sont facturés à votre propre compte chez ce service.',
+      ],
+      keyShot: ['ai-key-fr.webp', 'L’écran Clé d’IA pour OpenRouter : un code QR, l’adresse à ouvrir sur le téléphone, un code à usage unique et « Colle ta clé et envoie-la à la télé ».', 'L’écran de la clé : balayer, coller, c’est fait.'],
+    },
+    newH: 'Aussi du nouveau',
+    feats: [
+      ['player-bar.webp', 'Le lecteur, sur une seule rangée', [
+        'Sous la barre de progression, une rangée de boutons en trois groupes, comme dans l’app YouTube : la chaîne, « Description » et « S’abonner » à gauche ; précédente, lecture / pause et suivante au centre ; j’aime, je n’aime pas, commentaires, enregistrer, sous-titres et la roue à droite.',
+        'Quand la barre apparaît, la sélection est sur lecture / pause. Le bouton sélectionné devient un disque blanc, avec son nom dessous.',
+        'La roue ouvre « Réglages et plus » : qualité, vitesse, mode de lecture, minuterie de sommeil, et chaque bouton retiré de la barre. Choisissez ce qui reste sur la barre dans Paramètres › Lecture › Boutons du lecteur, jusqu’à 12.',
+      ], 'La barre du lecteur, sélection sur lecture / pause (écran en anglais).', 'Vidéo : Big Buck Bunny, Blender Foundation (CC BY).'],
+      ['shorts.webp', 'Les Shorts, dans leur propre section', [
+        'Une section Shorts dans le menu de gauche les montre en grille de cartes verticales, et ils jouent dans le lecteur habituel.',
+        'Vous préférez ne pas les voir ? Masquez les Shorts partout, ou seulement à certains endroits, dans Paramètres › SponsorBlock et filtres.',
+      ], 'La section Shorts : une grille de cartes verticales, le menu à gauche (écran en anglais).', ''],
+    ],
     heroTv: 'L’accueil d’Oculo. Les flèches du clavier déplacent la sélection.',
     keys: 'Cette télé fonctionne. Cliquez dessus, puis essayez les flèches du clavier.', touch: 'Cette télé fonctionne. Touchez une vidéo.',
     tourTv: 'Oculo, montrant la fonction décrite à côté',
@@ -89,7 +171,7 @@ const COPY = {
       ['continue', 'Reprendre où vous étiez', ['La rangée « Continuer à regarder » garde ce que vous avez commencé depuis 48 heures sans le terminer. Elle se remplit à partir de ce qui est sur la télé, sans aucun appel réseau.', 'Un appui long sur une vidéo, et elle n’y revient plus.']],
       ['glow', 'Gratuite, et soignée', ['Libre ne veut pas dire négligé. Chaque écran a été redessiné avec le même soin : des couleurs calmes, un texte clair, des mouvements doux.', 'Facile à suivre du divan, et agréable pour les yeux.']],
       ['remote', 'Faite pour la télécommande', ['Une pression à gauche ouvre les sections. Une pression en haut mène à la recherche, à la voix ou au clavier. L’heure reste dans son coin.']],
-      ['player', 'Les commandites passent toutes seules', ['SponsorBlock saute les segments signalés par sa communauté. Un petit avis le dit, puis s’efface.']],
+      ['player', 'Les commandites passent toutes seules', ['SponsorBlock saute les segments signalés par sa communauté. Un petit avis le dit, puis s’efface.', 'La barre de progression montre les chapitres et ces segments en même temps.']],
       ['signin', 'Rien ne sort de la télé sans raison', ['Aucune statistique d’usage, aucun rapport de plantage. Même le code QR de connexion est fabriqué sur la télé plutôt que par un service externe.']],
     ],
     talksH: 'Ce qu’Oculo contacte',
@@ -100,7 +182,7 @@ const COPY = {
       ['SponsorBlock', 'À chaque vidéo, tant que vous ne le coupez pas', 'L’identifiant de la vidéo. En lecture seule : Oculo ne vote jamais.'],
       ['Return YouTube Dislike', 'À chaque vidéo, tant que vous ne le coupez pas', 'L’identifiant de la vidéo.'],
       ['La reconnaissance vocale de la télé', 'Quand vous appuyez sur le micro, sauf si une clé d’IA écoute votre voix', 'Votre voix, traitée par la télé elle-même. Oculo ne reçoit que le texte.'],
-      ['Le service d’IA de votre clé (Gemini, OpenAI, Anthropic ou OpenRouter)', 'Seulement si vous ajoutez une clé : à une recherche en phrase, et au micro si votre clé écoute votre voix', 'Votre phrase de recherche ; avec la voix, votre enregistrement. Envoyés avec votre propre clé, facturés à votre compte. Les recherches par simples mots-clés n’y vont jamais.'],
+      ['Le service d’IA de votre clé (Gemini, OpenAI, Anthropic ou OpenRouter)', 'Seulement si vous ajoutez une clé : une fois pour la vérifier, puis à une recherche en phrase, et au micro si votre clé écoute votre voix', 'Votre phrase de recherche ; avec la voix, votre enregistrement. Envoyés avec votre propre clé, facturés à votre compte. Les recherches par simples mots-clés n’y vont jamais.'],
       ['GitHub', 'Au démarrage, pour chercher une mise à jour', 'Rien sur vous ni sur votre télé.'],
       ['Statistiques et rapports de plantage', 'Jamais', 'Ce code n’est pas dans l’app.', true],
       ['Services de codes QR', 'Jamais', 'Les codes sont dessinés sur la télé.', true],
@@ -121,6 +203,12 @@ const COPY = {
     nf: ['Rien sur cette chaîne', 'Cette page n’existe pas.', 'Retour à Oculo'],
   },
 };
+
+// French typography: no line break inside « » or before : ; ? ! (non-breaking space; narrow before ; ? !).
+const frSpaces = (v) => typeof v === 'string'
+  ? v.replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»').replace(/ :/g, '\u00a0:').replace(/ ([;?!])/g, '\u202f$1')
+  : Array.isArray(v) ? v.map(frSpaces) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, frSpaces(x)])) : v;
+COPY.fr = frSpaces(COPY.fr);
 
 function head(c, lang, root, extra = '', tv = true) {
   return `<!doctype html>
@@ -157,6 +245,17 @@ function page(lang) {
         <h2>${h}</h2>
 ${ps.map((p) => `        <p>${p}</p>`).join('\n')}
       </article>`).join('\n');
+  const img = (file, alt, w = 1280, h = 720, lazy = true) => `<img src="${root}assets/shots/${file}" width="${w}" height="${h}" alt="${alt}"${lazy ? ' loading="lazy"' : ''} decoding="async">`;
+  const A = c.ai;
+  const aiPoints = A.points.map(([h, p]) => `        <article class="ai-pt"><h3>${h}</h3><p>${p}</p></article>`).join('\n');
+  const services = A.services.map(([n, what]) => `            <li><b>${n}</b><span>${what}</span></li>`).join('\n');
+  const feats = c.feats.map(([file, h, ps, cap, credit], i) => `    <div class="feat${i % 2 ? ' flip' : ''}">
+      <figure class="shot">${img(file, cap)}<figcaption>${cap}${credit ? ` <span class="credit">${credit}</span>` : ''}</figcaption></figure>
+      <div class="feat-text">
+        <h2>${h}</h2>
+${ps.map((p) => `        <p>${p}</p>`).join('\n')}
+      </div>
+    </div>`).join('\n');
   const rows = c.talks.map(([where, when, what, never]) => `          <tr${never ? ' class="never"' : ''}><th scope="row">${where}</th><td>${when}</td><td>${what}</td></tr>`).join('\n');
 
   return `${head(c, lang, root, meta)}
@@ -166,6 +265,7 @@ ${ps.map((p) => `        <p>${p}</p>`).join('\n')}
 <header class="wrap head">
   <a class="logo" href="./" aria-label="${c.home}" data-oculo-logo>${logo}</a>
   <nav aria-label="${c.navLabel}">
+    <a href="#ai">${c.navAi}</a>
     <a href="#tour">${c.nav[0]}</a>
     <a href="#privacy">${c.nav[1]}</a>
     <a href="#source">${c.nav[2]}</a>
@@ -178,6 +278,11 @@ ${c.nav[3] ? `    <a class="keep" href="install/">${c.nav[3]}</a>
   <section class="wrap hero">
     <h1>${c.h1}</h1>
     <p class="lead">${c.lead}</p>
+    <a class="ai-teaser" href="#ai">
+      <span class="tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 2.5 12 8l5.5 2-5.5 2-2 5.5L8 12l-5.5-2L8 8zM18 13.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/></svg>${c.teaser.tag}</span>
+      <span class="q">${c.teaser.q}</span>
+      <span class="a">${c.teaser.a} <span class="more">${c.teaser.more} <span aria-hidden="true">→</span></span></span>
+    </a>
     <div class="cta">
 ${c.ctaHref ? `      <a class="btn" href="${c.ctaHref}">${c.cta}</a>
       <a class="btn ghost" href="${REPO}">${c.cta2}</a>` : `      <a class="btn" href="${REPO}">${c.cta}</a>
@@ -187,10 +292,43 @@ ${c.ctaHref ? `      <a class="btn" href="${c.ctaHref}">${c.cta}</a>
     <p class="keys" aria-hidden="true"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd><span class="mouse">${c.keys}</span><span class="touch">${c.touch}</span></p>
   </section>
 
+  <section class="wrap ai" id="ai">
+    <div class="ai-head">
+      <p class="eyebrow">${A.eyebrow}</p>
+      <h2>${A.h}</h2>
+      <div class="ai-intro">
+${A.intro.map((p) => `        <p>${p}</p>`).join('\n')}
+      </div>
+    </div>
+    <figure class="shot ai-main"><picture><source media="(max-width: 600px)" srcset="${root}assets/shots/${A.shot[0].replace('.webp', '-crop.webp')}" width="680" height="86">${img(A.shot[0], A.shot[1])}</picture><figcaption>${A.shot[2]}</figcaption></figure>
+    <div class="ai-points">
+${aiPoints}
+        <article class="ai-pt"><h3>${A.servicesH}</h3>
+          <ul class="svc">
+${services}
+          </ul>
+        </article>
+    </div>
+    <div class="feat ai-key">
+      <figure class="shot">${img(A.keyShot[0], A.keyShot[1])}<figcaption>${A.keyShot[2]}</figcaption></figure>
+      <div class="feat-text">
+        <h2>${A.keyH}</h2>
+${A.key.map((p) => `        <p>${p}</p>`).join('\n')}
+      </div>
+    </div>
+  </section>
+
   <section class="wrap tour" id="tour">
     <div class="stick"><div class="set"><div id="tv-tour" data-oculo-tv data-auto="0" data-keys="0" aria-label="${c.tourTv}"></div></div></div>
     <div>
 ${steps}
+    </div>
+  </section>
+
+  <section class="wrap" id="new">
+    <div class="part">
+      <p class="eyebrow">${c.newH}</p>
+${feats}
     </div>
   </section>
 
@@ -275,6 +413,7 @@ function installPage() {
 <header class="wrap head">
   <a class="logo" href="../" aria-label="${c.home}">${logo}</a>
   <nav aria-label="${c.navLabel}">
+    <a href="../#ai">${c.navAi}</a>
     <a href="../#tour">${c.nav[0]}</a>
     <a href="../#privacy">${c.nav[1]}</a>
     <a href="../#source">${c.nav[2]}</a>

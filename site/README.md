@@ -1,7 +1,7 @@
 # Oculo website
 
 The site for Oculo: one dark page where a drawn, working copy of the app's interface is the subject,
-plus an install guide (`install/index.html`, English only until it is approved; the French one follows).
+with real screenshots for AI search, the AI key, the player bar and Shorts (0.17.0), plus an install guide (`install/index.html`, English only until it is approved; the French one follows).
 English is the main language (`index.html`), French is second (`fr/index.html`). Plain static files,
 no dependency, nothing loaded from another host (fonts and pictures are local).
 
@@ -20,6 +20,8 @@ install/index.html   install guide, English (generated, committed)
 assets/site.css      the page
 assets/site.js       the room takes the TV's light; the tour's TV follows the text
 assets/tv.css|js     the TV: Oculo's home screen, player and sign-in screen, drawn at 1920 x 1080
+assets/shots/        real screens of the app, WebP: images/oculo/*.jpg (EN) and docs/mockups/0.16.0/built/
+                     19 and 22 (FR AI key and smart search); *-crop.webp = the smart search's top lines for phones
 assets/thumbs/       invented video pictures (gen.sh = how they were made, with Codex CLI)
 assets/fonts/        Nunito (site) and Roboto Condensed (TV), SIL Open Font License
 assets/logo-*.svg    the approved logo, from docs/mockups/logos-v3.html, unchanged
@@ -69,8 +71,10 @@ python3 -m http.server 3043 --bind 127.0.0.1 --directory site/.serve
 
 ## Rules for this site
 
-- Nothing from YouTube: no screenshot of real videos, no logo, no red play button, and no "YouTube"
-  in a title or heading. Channels, titles and pictures on the TV are invented.
+- Nothing from YouTube on the drawn TV: channels, titles and pictures there are invented. No logo, no red
+  play button, and no "YouTube" in a title or heading. Since 0.17.0 the home page also shows the README's
+  real screenshots (`assets/shots/`, emulator, signed out), which include real search results and Shorts
+  thumbnails, as the owner asked for AI search.
 - Footer keeps "Oculo is not affiliated with YouTube or Google" and the credit to SmartTube by
   yuliskov (MIT), with links to the repository and the license.
 - No mention of ads, no donations. The APK address appears on the install page only, which awaits

@@ -17,7 +17,7 @@ Oculo is a free, open-source YouTube client for Android TV and Google TV, with a
 | ![Smart search: "Search: Harrison Ford — Captain America: Brave New World, official trailer", with a "Search the exact words" button](images/oculo/smart-search.jpg) | ![AI key: the chosen service, a QR code and a one-time code to send your key from a phone](images/oculo/ai-key.jpg) |
 | Smart search: what was understood, and the exact words one click away | AI key: choose the service, then send the key from your phone with a QR code |
 | ![Shorts section: a grid of vertical Shorts cards](images/oculo/shorts.jpg) | ![The player bar on one row: channel and pills at left, play / pause in the center, actions and the gear at right](images/oculo/player-bar.jpg) |
-| Shorts | Chapters and SponsorBlock segments on the seek bar |
+| Shorts | The player bar on one row, the focus on play / pause |
 | ![Settings, Playback category](images/oculo/settings.jpg) | |
 | Settings | |
 

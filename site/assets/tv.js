@@ -11,6 +11,7 @@
   var T = {
     en: {
       label: 'The Oculo home screen on a TV', search: 'Search', live: 'LIVE', skipped: 'Skipped: Sponsor', who: 'Alex',
+      desc: 'Description', sub: 'Subscribe', pause: 'Pause', left: 'Remaining:',
       rail: ['Search', 'Home', 'Subscriptions', 'Live', 'Music', 'History', 'Playlists', 'Settings'],
       rows: ['Recommended', 'Continue watching', 'Subscriptions'],
       scan: 'Scan the code with your phone', enter: 'or enter this code on the sign-in page', made: 'This QR code is made here, on the TV.',
@@ -18,7 +19,8 @@
     },
     fr: {
       label: 'L’écran d’accueil d’Oculo sur une télé', search: 'Rechercher', live: 'EN DIRECT', skipped: 'Segment passé : Commandite', who: 'Alex',
-      rail: ['Rechercher', 'Accueil', 'Abonnements', 'En direct', 'Musique', 'Historique', 'Listes', 'Réglages'],
+      desc: 'Description', sub: 'S’abonner', pause: 'Pause', left: 'Restant :',
+      rail: ['Rechercher', 'Accueil', 'Abonnements', 'En direct', 'Musique', 'Historique', 'Listes', 'Paramètres'],
       rows: ['Recommandé', 'Continuer à regarder', 'Abonnements'],
       scan: 'Balayez le code avec votre téléphone', enter: 'ou entrez ce code sur la page de connexion', made: 'Ce code QR est fabriqué ici, sur la télé.',
       locale: 'fr-CA'
@@ -74,7 +76,10 @@
     pause: '<path fill="currentColor" d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/>',
     next: '<path fill="currentColor" d="M15.6 5H18v14h-2.4zM5 5v14l9.5-7z"/>',
     cc: '<rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 10.5a2.2 2.2 0 1 0 0 3M17 10.5a2.2 2.2 0 1 0 0 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
-    speed: '<path d="M4.5 16a8 8 0 1 1 15 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M12 14.5 16 9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'
+    like: '<path fill="currentColor" d="M2 21h3.6V9.5H2zM21.8 11.2c.2-1.1-.6-2.2-1.8-2.2h-5.6l.9-4.2c.2-1-.5-2-1.6-2.1L8.2 8.2c-.4.4-.6.9-.6 1.4V19c0 1.1.9 2 2 2h8.3c.8 0 1.5-.5 1.8-1.2z"/>',
+    dislike: '<path fill="currentColor" d="M22 3h-3.6v11.5H22zM2.2 12.8c-.2 1.1.6 2.2 1.8 2.2h5.6l-.9 4.2c-.2 1 .5 2 1.6 2.1l5.5-5.5c.4-.4.6-.9.6-1.4V5c0-1.1-.9-2-2-2H6.1c-.8 0-1.5.5-1.8 1.2z"/>',
+    comments: '<path fill="currentColor" d="M4 3h16a2 2 0 0 1 2 2v16l-4-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2 4v2h12V7zm0 4v2h9v-2z"/>',
+    save: '<path d="M3 6h12M3 11h12M3 16h7M18 12v8M14 16h8" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>'
   };
   var RAIL = ['search', 'home', 'subs', 'live', 'music', 'history', 'lists', 'gear'];
   function icon(name) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[name] + '</svg>'; }
@@ -151,10 +156,15 @@
         '<div class="tv-frame" style="background-image:url(' + BASE + 'ramen-wide.webp)"></div>' +
         '<div class="tv-shade"></div>' +
         '<div class="tv-skip"><i></i>' + T.skipped + '</div>' +
-        '<p class="tv-ptitle">' + R[0] + '<span>' + R[1] + '</span></p>' +
+        '<p class="tv-ptitle">' + R[0] + '<span>' + R[1] + ' • ' + R[2] + '</span></p>' +
+        '<div class="tv-times"><span>4:51</span><span>' + T.left + ' 7:16</span></div>' +
         '<div class="tv-seek"><span class="buf"></span><span class="played"></span><span class="seg s1"></span><span class="seg s2"></span><span class="knob"></span></div>' +
-        '<div class="tv-times"><span>4:51</span><span>12:07</span></div>' +
-        '<div class="tv-btns"><span>' + icon('prev') + '</span><span class="on">' + icon('pause') + '</span><span>' + icon('next') + '</span><span class="gap"></span><span>' + icon('cc') + '</span><span>' + icon('speed') + '</span><span>' + icon('gear') + '</span></div>' +
+        '<div class="tv-btns">' +
+          '<div class="tv-g"><span class="tv-av"></span><span class="tv-pl">' + T.desc + '</span><span class="tv-pl">' + T.sub + '</span></div>' +
+          '<div class="tv-g tv-mid"><span class="tv-d">' + icon('prev') + '</span><span class="tv-d big on">' + icon('pause') + '</span><span class="tv-d">' + icon('next') + '</span></div>' +
+          '<div class="tv-g"><span class="tv-grp"><i>' + icon('like') + '</i><i>' + icon('dislike') + '</i><i>' + icon('comments') + '</i><i>' + icon('save') + '</i></span><span class="tv-grp"><i>' + icon('cc') + '</i><i>' + icon('gear') + '</i></span></div>' +
+        '</div>' +
+        '<span class="tv-tip">' + T.pause + '</span>' +
       '</div>' +
       '<div class="tv-scene tv-signin">' +
         '<div class="tv-qr">' + qr() + '</div>' +
