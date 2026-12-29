@@ -4,6 +4,11 @@ Shown by the in-app updater (« Update available » panel) and used as the GitHu
 `scripts/publish-release.sh`. One section per version, `## MAJOR.MINOR.PATCH`, then short user-facing bullets
 (`- `), in French. Newest first. Everything outside the bullets (this paragraph, sub-headings) is ignored.
 
+## 0.18.0
+
+- Basé sur SmartTube 32.99 (version stable) : le moteur de lecture suit les derniers changements de YouTube, avec de meilleures reprises après une erreur.
+- Directs : ils passent par le nouveau protocole de YouTube, comme les autres vidéos. Reculer fonctionne sur les directs où YouTube le permet ; sur ceux où la chaîne l'a désactivé, ce n'est plus possible pour l'instant et la lecture revient au direct.
+
 ## 0.17.0
 
 - Nouvelle barre du lecteur, sur une seule rangée sous la barre de progression, comme dans l'app YouTube : la chaîne, « Description » et « S'abonner » à gauche ; précédente, lecture / pause et suivante au centre ; j'aime, je n'aime pas, commentaires, enregistrer, sous-titres et la roue à droite.

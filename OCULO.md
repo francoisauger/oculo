@@ -7,7 +7,8 @@ Oculo is not affiliated with YouTube or Google.
 ## Branches and remotes
 
 - `upstream` = https://github.com/yuliskov/SmartTube (its default branch is `master`).
-- `main` tracks `upstream/master` and is never edited (SmartTube 32.85 since Oculo 0.14.1).
+- `main` tracks `upstream/master` and is never edited (at SmartTube 32.85 since Oculo 0.14.1; not moved for 0.18.0, which merges
+  the stable tag 32.99s straight into the Oculo branch because `upstream/master` was already on the 33.x betas).
 - `oculo` = `main` + the Oculo changes below. Build from here.
 
 ## What the fork changes
@@ -16,10 +17,12 @@ Kept untouched: `MediaServiceCore`, `SharedModules` (submodules), `exoplayer-amz
 
 **MediaServiceCore pin (32.74-10 to 0.14.0, lifted in 0.14.1).** From 32.74-10 to 0.14.0 Oculo pinned `MediaServiceCore` to upstream commit `767a6685` instead of 32.74's `b3d561f5` (both upstream, no Oculo edit). From `66b5a1bc` on (SmartTube 32.73 and 32.74), `FormatInfoWrapper.CLIENT_LIST` started with the WEB client (Innertube); its WebView poToken is not accepted by the SABR server (`StreamProtectionStatus` stays `ATTESTATION_PENDING`), so YouTube serves about 60 s and then no more media: every video stalled at 0:59 (upstream issues #6370, #6461, #6463, #6439). Upstream `63a7d61c` (« make TV client default one again », 13 Nov. 2026) put TV first again; SmartTube 32.85 ships `MediaServiceCore` `3e82ef20` with `CLIENT_LIST` = TV, TV_SAMSUNG (new, `1087a014`), WEB, VISIONOS…, plus `b3d561f5`'s per-fetch nonce reset and the error-result fallback. So 0.14.1 follows upstream's `MediaServiceCore` and `SharedModules` again (no pin; the persisted client type is written, never read back at start, so a TV that had fallen back to WEB starts on TV). If videos stop at about 1 minute again after a merge: `adb logcat | grep 'StreamProtectionStatus status:'` (`ATTESTATION_PENDING` = the cause above), check `CLIENT_LIST`'s first entry, and pin `MediaServiceCore` to the last upstream commit with TV first. Never reorder the clients in Oculo. Checked for 0.14.1 on the headless emulator (arm64, not the TVs' armeabi-v7a), signed out: 10:35, 30:21 (chapters) and 43:59 videos played past 2:40, 4:47 and 2:38, plus a live at its edge, every `StreamProtectionStatus` = OK (the release build logs only the lite-proto hash: `@7c768` = OK, `@7d261` = ATTESTATION_PENDING, `@7dd5a` = ATTESTATION_REQUIRED, with no `max_retries`), no PoToken error; screenshots in `docs/mockups/0.14.1/built/`.
 
+**SmartTube 32.99 (0.18.0).** No pin, no Oculo edit: `MediaServiceCore` `7fb6662b`, `SharedModules` `3ba376dd`, the commits recorded by tag `32.99s` (`c056940aa`). `CLIENT_LIST` still starts with TV. What changes most is live: 32.85 turned down the TV client's SABR-only answer for a live and fell through to a client with DASH; 32.99 accepts it, so lives now play in SABR (logcat `VideoLoaderController: Loading video in sabr format...`; 0.17.0 logs `Loading regular video in dash format...`). Consequence, checked on the emulator, signed out: a live whose DVR is on rewinds in both versions; a live whose DVR is off (`isLiveDvrEnabled` false in the player answer, e.g. the 24/7 ABC News stream) could be rewound through DASH in 0.17.0 (back 2 min and 1 h; the far end of the bar already jumped back to the edge) and no longer can in 0.18.0: every seek back is ignored and lands at the edge, once with about 75 s of buffering and three reloads (upstream issues #6625, #6705). Upstream's remedy is after 32.99 (`MediaServiceCore` `7c950866`, then `ad6faff4`: use the TV_DOWNGRADED client, in DASH, when the DVR is off); not taken here. The developer option « SABR live streams » is gone from upstream's screen (commented out): the entry stays in `OculoSettingsMap`, the row is simply not shown, and a value saved earlier has no effect.
+
 | File | Change |
 |---|---|
 | `CHANGELOG.md`, `scripts/publish-release.sh` | Release notes shown by the in-app updater and the script that publishes a version as a GitHub Release (see « Releases »). |
-| `smarttubetv/oculo.gradle` | The `oculo` product flavor: applicationId `com.francoisauger.oculo`, minSdk 21, targetSdk = compileSdk, Oculo's own version (`oculoVersion`, see « Version numbers »: versionName `0.17.0`, versionCode computed from it, the upstream version only in About), libraries fall back to their `stfdroid` variant (no Firebase/Crashlytics), release signing read from outside the repo, APK names `Oculo_<version>_<abi>.apk`. |
+| `smarttubetv/oculo.gradle` | The `oculo` product flavor: applicationId `com.francoisauger.oculo`, minSdk 21, targetSdk = compileSdk, Oculo's own version (`oculoVersion`, see « Version numbers »: versionName `0.18.0`, versionCode computed from it, the upstream version only in About), libraries fall back to their `stfdroid` variant (no Firebase/Crashlytics), release signing read from outside the repo, APK names `Oculo_<version>_<abi>.apk`. |
 | `smarttubetv/build.gradle` | One line at the end: `apply from: "oculo.gradle"`. |
 | `smarttubetv/src/oculo/res/` | Name "Oculo", launcher icon (see « Launcher icon »), Android TV banner, browse logo, global search label and authority (`xml/searchable.xml`, `search_authority`), update manifest URL (`update_urls`), About links and upstream credit (`feedback`, `releases_url`, `sources_url`). |
 | `smarttubetv/src/oculo/res/values/colors.xml`, `values/styles.xml`, `drawable/progress_bar_oculo.xml` | Oculo accents (palette from the approved logo, preview in `docs/mockups/colors.html`): the default "Dark Grey" scheme's styles are restated with turquoise `#22D3C8` instead of red (toggles; until 32.74-7 also the focused card's fill, see « Card focus »), badges (`dark_red`) and search orb in teal `#0B7F7D`, "Teal" scheme re-tinted to `#0B7F7D`/`#0F4A52`. Dark backgrounds unchanged except the browse glow below; Red and Blue schemes untouched (`scheme_red_background_dark` pinned to `#B31217`). Seek bar, card progress and player buttons: see « Player » below. If upstream changes these styles, re-sync the restated copies. |
@@ -616,7 +619,7 @@ download, notice, changelog, Android's install prompt and the update itself; ups
 needed):
 
 - **When**: once per app start (`SplashPresenter.runPerViewTasks()` -> `BootDialogPresenter` ->
-  `AppUpdatePresenter.start(false)`, about 10 s after launch), skipped if the last « no update » answer is less
+  `AppUpdatePresenter.start(false)`, about 20 s after launch, 10 s before SmartTube 32.99), skipped if the last « no update » answer is less
   than 60 s old (`SettingsManager.CHECK_INTERVAL_DEFAULT_MS`); no periodic job.
 - **Notice**: Settings › System › About Oculo › « Check for updates automatically »: Disabled, Sidebar notification
   (upstream default, kept: an « Update » section with the info icon pinned at the top of the rail, above Home, showing
@@ -726,9 +729,9 @@ newer betas and their player-related changes so Chuck can flag one.
 Since 0.9.0 (15 Nov. 2026, François's decision of 12 Nov.), Oculo has its own numbers; until then builds were
 `32.74-1` to `32.74-21` (upstream versionName + Oculo revision, versionCode = upstream 2464 × 100 + revision).
 
-- One place: `def oculoVersion = '0.15.0'` at the top of `smarttubetv/oculo.gradle`. MAJOR.MINOR.PATCH: 1.0.0 is
+- One place: `def oculoVersion = '0.18.0'` at the top of `smarttubetv/oculo.gradle`. MAJOR.MINOR.PATCH: 1.0.0 is
   reserved for the public release; MINOR = a new batch of features asked for by François (0.9.0 -> 0.10.0 ->
-  0.11.0 -> 0.12.0 -> 0.13.0 -> 0.14.0 -> 0.15.0); PATCH = a rebuild picking up a new upstream SmartTube (0.10.0 -> 0.10.1, 0.14.0 -> 0.14.1 on SmartTube 32.85). Every published build changes it.
+  0.11.0 -> 0.12.0 -> 0.13.0 -> 0.14.0 -> 0.15.0 -> 0.16.0 -> 0.17.0); PATCH = a rebuild picking up a new upstream SmartTube (0.10.0 -> 0.10.1, 0.14.0 -> 0.14.1 on SmartTube 32.85). Exception: 0.18.0 is only the move to SmartTube 32.99, numbered as a MINOR. Every published build changes it.
 - versionName (shown everywhere) = `oculoVersion`; APK names `Oculo_0.9.0_<abi>.apk`.
 - versionCode, computed by `oculoVersionCode()` in `oculo.gradle`: 1,000,000 + MAJOR × 1,000,000 + MINOR × 1,000
   + PATCH (0.9.0 = 1009000, 0.10.1 = 1010001, 1.0.0 = 2000000). It grows with the version whatever part changes
