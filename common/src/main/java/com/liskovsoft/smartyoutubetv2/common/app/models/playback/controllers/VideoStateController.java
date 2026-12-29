@@ -699,7 +699,7 @@ public class VideoStateController extends BasePlayerController {
         ScreensaverManager screensaverManager = getScreensaverManager();
 
         // Card previews shouldn't keep the screen on
-        if (screensaverManager == null || isEmbedPlayer()) {
+        if (screensaverManager == null || isEmbedMuted()) {
             return;
         }
 
