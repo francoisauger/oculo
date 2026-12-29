@@ -38,8 +38,8 @@ drawn TV, since the real app shows real videos.
 
 - `DOWNLOADER_CODE` in `build.mjs`: the Downloader short code for the fixed address. Empty for now: the page
   shows a dashed placeholder where the code goes and asks to type the address instead. Set it and rebuild.
-- Fixed address: `https://github.com/francoisauger/oculo/releases/latest/download/Oculo.apk`.
-  `scripts/publish-release.sh` uploads a copy of the armeabi-v7a APK as `Oculo.apk` with each release
+- Fixed address: `https://github.com/francoisauger/oculo/releases/latest/download/oculo.apk`.
+  `scripts/publish-release.sh` uploads a copy of the armeabi-v7a APK as `oculo.apk` with each release
   (from the release after 0.14.2 on; before that, the address answers 404).
 - The QR codes (home page "Installing" block, top of the install page on wide screens) open
   `https://francoisauger.github.io/oculo/install/`. To recheck one after a change, decode the SVG with any

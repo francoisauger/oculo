@@ -5,8 +5,8 @@
 #   scripts/publish-release.sh            # build, check, tag v<version>, create the release, verify the download URLs
 #   scripts/publish-release.sh --dry-run  # build, check and write the manifest only (no tag, no release)
 #
-# Each release also carries Oculo.apk, a copy of the armeabi-v7a APK under a fixed name, so that
-# https://github.com/francoisauger/oculo/releases/latest/download/Oculo.apk always gives the latest version (the address
+# Each release also carries oculo.apk, a copy of the armeabi-v7a APK under a fixed name, so that
+# https://github.com/francoisauger/oculo/releases/latest/download/oculo.apk always gives the latest version (the address
 # the website's install page and its Downloader code point to; armeabi-v7a runs on every ARM TV, 32- and 64-bit).
 #
 # Refuses when: not on branch oculo, tracked changes, HEAD not pushed to origin/oculo, submodules not at their pinned
@@ -20,7 +20,7 @@ PACKAGE="com.francoisauger.oculo"
 ABIS=(armeabi-v7a arm64-v8a x86)
 MANIFEST_NAME="oculo_stable.json"
 FIXED_ABI="armeabi-v7a"   # the APK copied as FIXED_NAME
-FIXED_NAME="Oculo.apk"
+FIXED_NAME="oculo.apk"
 
 DRY_RUN=0
 for arg in "$@"; do
@@ -154,7 +154,7 @@ json.dump(manifest, open(f'{out}/oculo_stable.json', 'w', encoding='utf-8'), ens
 with open(f'{out}/notes.md', 'w', encoding='utf-8') as f:
     f.write('\n'.join(f'- {b}' for b in changelog[version]) + '\n\n')
     f.write(f'APK : `Oculo_{version}_armeabi-v7a.apk` (Android TV 32 bits, dont la TCL), `arm64-v8a`, `x86`. '
-            f'`Oculo.apk` = copie de `armeabi-v7a` sous un nom fixe (adresse de la page d’installation du site). '
+            f'`oculo.apk` = copie de `armeabi-v7a` sous un nom fixe (adresse de la page d’installation du site). '
             f'Oculo se met à jour tout seul à partir de ce manifeste (`oculo_stable.json`).\n')
 PY
 python3 -m json.tool "$OUT/$MANIFEST_NAME" >/dev/null

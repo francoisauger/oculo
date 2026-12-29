@@ -11,9 +11,9 @@ const SITE = 'https://francoisauger.github.io/oculo/';
 const REPO = 'https://github.com/francoisauger/oculo';
 const UPSTREAM = 'https://github.com/yuliskov/SmartTube';
 const INSTALL_URL = `${SITE}install/`;
-// Fixed download address: scripts/publish-release.sh uploads a copy of the armeabi-v7a APK as Oculo.apk
+// Fixed download address: scripts/publish-release.sh uploads a copy of the armeabi-v7a APK as oculo.apk
 // with every release, so this always gives the latest version (it runs on every ARM TV, 32 and 64 bit).
-const APK_URL = `${REPO}/releases/latest/download/Oculo.apk`;
+const APK_URL = `${REPO}/releases/latest/download/oculo.apk`;
 const APK_SHORT = APK_URL.replace(/^https:\/\//, ''); // what to type in Downloader (it adds the scheme itself)
 // The Downloader short code (aftv.news) for APK_URL. Empty until it is created: the install page then shows
 // a placeholder where the code goes and asks to type APK_SHORT instead.
@@ -396,7 +396,7 @@ function installPage() {
     ? `      <div class="code"><span class="code-label">Type this code</span><strong class="code-value">${DOWNLOADER_CODE}</strong></div>
       <p class="alt">Or type this address instead:</p>
       <p>${addr()}</p>`
-    : `      <div class="code empty"><span class="code-label">Downloader code</span><strong class="code-value" aria-hidden="true">• • • • •</strong><span class="code-soon">Coming soon. Until then, type this address, with a capital O in <b>Oculo.apk</b>:</span></div>
+    : `      <div class="code empty"><span class="code-label">Downloader code</span><strong class="code-value" aria-hidden="true">• • • • •</strong><span class="code-soon">Coming soon. Until then, type this address, with a capital O in <b>oculo.apk</b>:</span></div>
       <p>${addr()}</p>`;
   const meta = `<link rel="canonical" href="${INSTALL_URL}">
 <meta property="og:type" content="website">
